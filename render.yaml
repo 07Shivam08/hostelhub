@@ -1,0 +1,30 @@
+# Render Blueprint: one web service runs the API and serves the built app.
+# Render → New → Blueprint → pick this repo. Fill the secret values when asked.
+services:
+  - type: web
+    name: hostelhub
+    runtime: node
+    region: singapore          # closest Render region to the Supabase database (Tokyo) and to users in India
+    plan: free                 # free sleeps after 15 min idle; use starter for an always-on hostel
+    buildCommand: npm ci --include=dev && npm run build
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_PUBLISHABLE_KEY
+        sync: false
+      - key: SUPABASE_SECRET_KEY
+        sync: false
+      - key: DATABASE_URL
+        sync: false
+      - key: GROQ_API_KEY
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: RAZORPAY_KEY_ID
+        sync: false
+      - key: RAZORPAY_KEY_SECRET
+        sync: false

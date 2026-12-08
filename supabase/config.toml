@@ -1,0 +1,4 @@
+# Only what HostelHub deploys to the shared Supabase project: one Edge Function.
+# It checks sign-in tokens itself (some routes are public: sign-up, parent approval page, Razorpay webhook).
+[functions.hostelhub]
+verify_jwt = false

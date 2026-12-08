@@ -1,0 +1,136 @@
+@import "tailwindcss";
+@import "@fontsource/mukta/400.css";
+@import "@fontsource/mukta/500.css";
+@import "@fontsource/mukta/600.css";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Design tokens. Every component uses these names; no raw colours in components.
+   One family (Mukta, Latin + Devanagari) for all text. Accent = ink blue. AI = teal. */
+:root {
+  --background: oklch(0.975 0.004 265);
+  --card: oklch(1 0 0);
+  --muted: oklch(0.955 0.006 265);
+  --muted-2: oklch(0.93 0.008 265);
+  --foreground: oklch(0.21 0.03 265);
+  --secondary-foreground: oklch(0.38 0.025 265);
+  --muted-foreground: oklch(0.5 0.02 265);
+  --faint: oklch(0.64 0.015 265);
+  --border: oklch(0.91 0.008 265);
+  --border-strong: oklch(0.83 0.012 265);
+  --ring: oklch(0.43 0.14 265);
+  --primary: oklch(0.43 0.14 265);
+  --primary-foreground: oklch(0.99 0 0);
+  --primary-soft: oklch(0.95 0.025 265);
+  --ai: oklch(0.5 0.09 185);
+  --ai-soft: oklch(0.96 0.025 185);
+  --success: oklch(0.5 0.12 150);
+  --success-soft: oklch(0.96 0.03 150);
+  --warning: oklch(0.55 0.13 65);
+  --warning-soft: oklch(0.965 0.04 80);
+  --danger: oklch(0.54 0.18 28);
+  --danger-soft: oklch(0.96 0.03 28);
+  --chart-1: oklch(0.43 0.14 265);
+  --chart-2: oklch(0.6 0.1 220);
+  --chart-3: oklch(0.72 0.08 200);
+  --shadow-float: 0 8px 24px -8px oklch(0.21 0.03 265 / 0.18), 0 2px 6px -2px oklch(0.21 0.03 265 / 0.1);
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+  color-scheme: light;
+}
+
+.dark {
+  --background: oklch(0.17 0.015 265);
+  --card: oklch(0.205 0.018 265);
+  --muted: oklch(0.235 0.02 265);
+  --muted-2: oklch(0.27 0.022 265);
+  --foreground: oklch(0.94 0.01 265);
+  --secondary-foreground: oklch(0.82 0.015 265);
+  --muted-foreground: oklch(0.7 0.02 265);
+  --faint: oklch(0.58 0.02 265);
+  --border: oklch(0.29 0.02 265);
+  --border-strong: oklch(0.37 0.022 265);
+  --ring: oklch(0.74 0.11 265);
+  --primary: oklch(0.74 0.11 265);
+  --primary-foreground: oklch(0.17 0.015 265);
+  --primary-soft: oklch(0.28 0.06 265);
+  --ai: oklch(0.77 0.1 185);
+  --ai-soft: oklch(0.27 0.04 185);
+  --success: oklch(0.75 0.13 150);
+  --success-soft: oklch(0.27 0.045 150);
+  --warning: oklch(0.8 0.12 75);
+  --warning-soft: oklch(0.29 0.045 75);
+  --danger: oklch(0.73 0.14 28);
+  --danger-soft: oklch(0.29 0.05 28);
+  --chart-1: oklch(0.74 0.11 265);
+  --chart-2: oklch(0.68 0.09 220);
+  --chart-3: oklch(0.6 0.07 200);
+  --shadow-float: 0 8px 24px -8px oklch(0 0 0 / 0.5), 0 2px 6px -2px oklch(0 0 0 / 0.4);
+  color-scheme: dark;
+}
+
+@theme inline {
+  --font-sans: "Mukta", "Noto Sans", "Segoe UI", system-ui, sans-serif;
+  --color-background: var(--background);
+  --color-card: var(--card);
+  --color-muted: var(--muted);
+  --color-muted-2: var(--muted-2);
+  --color-foreground: var(--foreground);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-faint: var(--faint);
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+  --color-ring: var(--ring);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary-soft: var(--primary-soft);
+  --color-ai: var(--ai);
+  --color-ai-soft: var(--ai-soft);
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --shadow-float: var(--shadow-float);
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --radius-xl: 12px;
+}
+
+@layer base {
+  html {
+    scrollbar-gutter: stable;
+    -webkit-font-smoothing: antialiased;
+    font-synthesis: none;
+  }
+  body {
+    background: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-sans);
+    font-size: 15px;
+    line-height: 1.5;
+  }
+  h1, h2, h3, h4 { text-wrap: balance; }
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+  .tnum { font-variant-numeric: tabular-nums; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+@keyframes fadeIn { from { opacity: 0 } to { opacity: 1 } }
+@keyframes dialogIn { from { opacity: 0; transform: translate(-50%, -50%) scale(0.96) } to { opacity: 1; transform: translate(-50%, -50%) scale(1) } }
+@keyframes sheetIn { from { transform: translateX(100%) } to { transform: translateX(0) } }

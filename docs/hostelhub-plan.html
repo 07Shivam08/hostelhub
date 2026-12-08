@@ -1,0 +1,1788 @@
+<title>HostelHub Build Plan</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;500;600;700&display=swap">
+<style>
+/* Layout: one 1120px column. Prose is capped at 72ch; figures, tables and previews use the full width.
+   Type: one family (Mukta, Latin + Devanagari) for everything, exactly as the product will use it. */
+:root{
+  --bg:#F4F6FA; --surface:#FFFFFF; --node:#F3F5FA; --surface-2:#E9EDF4;
+  --line:#DCE1EA; --line-strong:#AAB3C5;
+  --fg:#131A2B; --muted:#576074; --edge:#66708A;
+  --brand:#26449A; --brand-soft:#E6EBF8; --on-brand:#FFFFFF;
+  --ai:#0E7A70; --ai-soft:#DFF2EE;
+  --ok:#1D7F45; --ok-soft:#E1F2E7;
+  --warn:#935800; --warn-soft:#FAEFD9;
+  --bad:#BC3527; --bad-soft:#FBE5E1;
+  --font:"Mukta","Noto Sans","Segoe UI",system-ui,-apple-system,sans-serif;
+  --t-xs:12px; --t-sm:14px; --t-md:16px; --t-lg:20px; --t-xl:26px; --t-2xl:36px; --t-3xl:52px;
+  --r-sm:8px; --r-md:12px; --r-lg:16px;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0E121D; --surface:#161B29; --node:#1D2335; --surface-2:#232A40;
+    --line:#2A3249; --line-strong:#4A5470;
+    --fg:#E7EAF2; --muted:#9AA3B9; --edge:#8E97AE;
+    --brand:#93A9F0; --brand-soft:#1F2A4D; --on-brand:#0E121D;
+    --ai:#4CC2B3; --ai-soft:#0F302C;
+    --ok:#5DC98C; --ok-soft:#10301E;
+    --warn:#E3A84E; --warn-soft:#34260F;
+    --bad:#F2806F; --bad-soft:#3A1B17;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0E121D; --surface:#161B29; --node:#1D2335; --surface-2:#232A40;
+  --line:#2A3249; --line-strong:#4A5470;
+  --fg:#E7EAF2; --muted:#9AA3B9; --edge:#8E97AE;
+  --brand:#93A9F0; --brand-soft:#1F2A4D; --on-brand:#0E121D;
+  --ai:#4CC2B3; --ai-soft:#0F302C;
+  --ok:#5DC98C; --ok-soft:#10301E;
+  --warn:#E3A84E; --warn-soft:#34260F;
+  --bad:#F2806F; --bad-soft:#3A1B17;
+  color-scheme:dark;
+}
+
+*{box-sizing:border-box}
+body{
+  background:var(--bg); color:var(--fg); font-family:var(--font);
+  font-size:var(--t-md); line-height:1.6;
+  padding-left:max(16px, env(safe-area-inset-left, 0px));
+  padding-right:max(16px, env(safe-area-inset-right, 0px));
+  -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:1120px; margin:0 auto; padding-block:40px 96px}
+h1,h2,h3,h4{font-family:var(--font); text-wrap:balance; margin:0}
+h1{font-size:var(--t-3xl); line-height:1.05; font-weight:700; letter-spacing:-0.01em}
+h2{font-size:var(--t-xl); line-height:1.2; font-weight:700; margin-bottom:10px}
+h3{font-size:var(--t-lg); line-height:1.3; font-weight:600; margin-bottom:8px}
+h4{font-size:var(--t-md); line-height:1.35; font-weight:600; margin-bottom:6px}
+p{margin:0 0 12px}
+ul,ol{margin:0 0 12px; padding-left:20px}
+li{margin-bottom:6px}
+a{color:var(--brand); text-underline-offset:2px}
+a:focus-visible{outline:2px solid var(--brand); outline-offset:2px; border-radius:4px}
+code{font-family:var(--font); font-weight:500; font-size:0.95em; background:var(--surface-2); padding:0 5px; border-radius:4px}
+.eyebrow{font-size:var(--t-xs); font-weight:600; letter-spacing:0.08em; text-transform:uppercase; color:var(--muted)}
+.prose{max-width:72ch}
+.muted{color:var(--muted)}
+.small{font-size:var(--t-sm)}
+
+/* Header */
+.hero{display:grid; grid-template-columns:minmax(0,1fr) 320px; gap:32px; align-items:end; padding-bottom:24px}
+.hero .lede{font-size:var(--t-lg); line-height:1.5; max-width:58ch; margin-top:14px}
+.slip{position:relative; background:var(--surface); border:1px solid var(--line); border-left:2px dashed var(--line-strong);
+  border-radius:0 var(--r-md) var(--r-md) 0; padding:16px 18px 16px 26px}
+.slip::before{content:""; position:absolute; left:-9px; top:50%; width:16px; height:16px; border-radius:50%;
+  background:var(--bg); border:1px solid var(--line); transform:translateY(-50%)}
+.slip dl{display:grid; grid-template-columns:auto minmax(0,1fr); gap:4px 14px; margin:8px 0 0; font-size:var(--t-sm)}
+.slip dt{color:var(--muted)}
+.slip dd{margin:0; font-weight:500}
+.toc{display:flex; flex-wrap:wrap; gap:8px; padding-bottom:36px}
+.toc a{display:inline-block; text-decoration:none; color:var(--fg); background:var(--surface); border:1px solid var(--line);
+  border-radius:999px; padding:3px 12px; font-size:var(--t-sm)}
+.toc a:hover{border-color:var(--brand); color:var(--brand)}
+
+section{border-top:1px solid var(--line); padding-block:48px 12px}
+.sec-head{margin-bottom:18px}
+.sec-head p{max-width:72ch; color:var(--muted)}
+
+/* Panels and grids */
+.grid-3{display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:16px}
+.grid-2{display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:16px}
+.grid-4{display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:16px}
+.panel{background:var(--surface); border:1px solid var(--line); border-radius:var(--r-md); padding:18px 20px; min-width:0}
+.panel ul{margin:0}
+.note{font-size:var(--t-sm); color:var(--muted); max-width:80ch; margin-top:8px}
+
+/* Tables */
+.tbl{overflow-x:auto; border:1px solid var(--line); border-radius:var(--r-md); background:var(--surface); margin:16px 0}
+table{border-collapse:collapse; width:100%; font-size:15px; line-height:1.5}
+th,td{text-align:left; vertical-align:top; padding:10px 14px; border-bottom:1px solid var(--line)}
+thead th{font-size:var(--t-xs); font-weight:600; letter-spacing:0.06em; text-transform:uppercase; color:var(--muted); background:var(--node); white-space:nowrap}
+tbody tr:last-child td{border-bottom:0}
+td.k{font-weight:600}
+.perm td:not(:first-child), .perm th:not(:first-child){text-align:center}
+.perm td:not(:first-child){white-space:nowrap}
+.src a{white-space:nowrap}
+.num{font-variant-numeric:tabular-nums}
+
+/* Figures */
+figure{margin:0}
+.fig{margin:20px 0 28px; background:var(--surface); border:1px solid var(--line); border-radius:var(--r-md); padding:20px 20px 16px}
+.fig .scroll{overflow-x:auto}
+.fig svg{display:block; width:100%; height:auto; min-width:860px}
+.fig figcaption{font-size:var(--t-sm); color:var(--muted); margin-top:12px; max-width:84ch}
+.fig figcaption b{color:var(--fg); font-weight:600}
+.legend{display:flex; flex-wrap:wrap; gap:8px 20px; font-size:13px; color:var(--muted); margin-top:12px}
+.legend span{display:inline-flex; align-items:center; gap:8px}
+.sw{display:inline-block; width:22px; height:14px; border-radius:4px; border:1.3px solid var(--line-strong); background:var(--node)}
+.sw-b{background:var(--brand-soft); border-color:var(--brand)}
+.sw-a{background:var(--ai-soft); border-color:var(--ai)}
+.sw-x{background:var(--surface); border-style:dashed}
+.sw-w{background:var(--warn-soft); border-color:var(--warn); border-style:dashed}
+
+/* Diagram styling (applied to inline SVG) */
+.dg{font-family:var(--font)}
+.dg text{font-family:var(--font)}
+.dg .n{fill:var(--node); stroke:var(--line-strong); stroke-width:1.2}
+.dg .nb{fill:var(--brand-soft); stroke:var(--brand); stroke-width:1.2}
+.dg .na{fill:var(--ai-soft); stroke:var(--ai); stroke-width:1.4}
+.dg .nx{fill:var(--surface); stroke:var(--line-strong); stroke-width:1.2; stroke-dasharray:5 4}
+.dg .nw{fill:var(--warn-soft); stroke:var(--warn); stroke-width:1.2; stroke-dasharray:5 4}
+.dg .cell{fill:var(--node); stroke:var(--line); stroke-width:1}
+.dg .band{fill:var(--brand-soft); stroke:var(--brand); stroke-width:1}
+.dg .mini{fill:var(--surface); stroke:var(--line-strong); stroke-width:1}
+.dg .t{fill:var(--fg); font-size:13px; font-weight:600}
+.dg .s{fill:var(--muted); font-size:11px}
+.dg .s2{fill:var(--muted); font-size:12px}
+.dg .tb{fill:var(--fg); font-size:12px; font-weight:500}
+.dg .tn{fill:var(--muted); font-weight:400}
+.dg .e{stroke:var(--edge); stroke-width:1.5; fill:none}
+.dg .ea{stroke:var(--ai); stroke-width:1.6; fill:none}
+.dg .ew{stroke:var(--warn); stroke-width:1.5; fill:none; stroke-dasharray:5 4}
+.dg .ed{stroke:var(--edge); stroke-width:1.5; fill:none; stroke-dasharray:2 4}
+.dg .er{stroke:var(--edge); stroke-width:1.5; fill:none; stroke-dasharray:6 4}
+.dg .life{stroke:var(--line-strong); stroke-width:1; stroke-dasharray:4 4}
+.dg .sep{stroke:var(--line); stroke-width:1; stroke-dasharray:3 5}
+.dg .frame{fill:none; stroke:var(--line-strong); stroke-width:1}
+.dg .tab{fill:var(--surface-2); stroke:var(--line-strong); stroke-width:1}
+.dg .tabt{fill:var(--fg); font-size:11px; font-weight:600}
+.dg .dot{fill:var(--edge)}
+.dg .l{fill:var(--muted); font-size:11px; paint-order:stroke; stroke:var(--surface); stroke-width:4px; stroke-linejoin:round}
+.dg .la{fill:var(--ai); font-weight:600}
+.dg .lw{fill:var(--warn); font-weight:600}
+.dg .lane{fill:var(--muted); font-size:11px; font-weight:600; letter-spacing:0.08em}
+.dg .mk{fill:var(--edge)}
+.dg .mka{fill:var(--ai)}
+.dg .mkw{fill:var(--warn)}
+
+/* Flow blocks */
+.flow{margin-top:36px}
+.flow:first-of-type{margin-top:8px}
+.rules-list{columns:2; column-gap:32px; font-size:15px; max-width:100%}
+.rules-list li{break-inside:avoid}
+
+/* AI */
+.principles{display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:16px; margin-bottom:24px}
+.principle{background:var(--ai-soft); border-radius:var(--r-md); padding:16px 18px}
+.principle h4{color:var(--fg)}
+.principle p{margin:0; font-size:15px}
+.ai-card{background:var(--surface); border:1px solid var(--line); border-radius:var(--r-md); padding:20px; min-width:0}
+.ai-card .top{display:flex; align-items:center; gap:10px; margin-bottom:6px; flex-wrap:wrap}
+.ai-card .why{font-size:15px; color:var(--muted); margin-bottom:0}
+.ai-card dl{display:grid; grid-template-columns:96px minmax(0,1fr); gap:8px 14px; margin:14px 0 0; font-size:15px}
+.ai-card dt{color:var(--muted); font-weight:500}
+.ai-card dd{margin:0}
+.chip-ai{display:inline-flex; align-items:center; font-size:11px; font-weight:700; letter-spacing:0.06em; color:var(--ai);
+  background:var(--ai-soft); border:1px solid var(--ai); border-radius:6px; padding:0 6px; line-height:18px}
+.when{font-size:var(--t-xs); font-weight:600; color:var(--muted); letter-spacing:0.04em}
+
+/* Edge cases */
+.case{padding:10px 0; border-top:1px solid var(--line); font-size:15px}
+.case:first-of-type{border-top:0; padding-top:4px}
+.case b{display:block; font-weight:600}
+.case span{display:block}
+
+/* Pills */
+.pill{display:inline-flex; align-items:center; font-size:12px; font-weight:600; padding:1px 9px; border-radius:999px; white-space:nowrap; line-height:20px}
+.p-prog{background:var(--brand-soft); color:var(--brand)}
+.p-wait{background:var(--warn-soft); color:var(--warn)}
+.p-ok{background:var(--ok-soft); color:var(--ok)}
+.p-bad{background:var(--bad-soft); color:var(--bad)}
+.p-neu{background:var(--surface-2); color:var(--muted)}
+
+/* Design system */
+.specimen{display:grid; grid-template-columns:minmax(0,1.1fr) minmax(0,1fr); gap:16px}
+.sp-big{font-size:56px; line-height:1.1; font-weight:600; letter-spacing:-0.01em; margin:6px 0 10px}
+.weights{display:flex; flex-wrap:wrap; gap:6px 18px; font-size:15px}
+.scale-row{display:grid; grid-template-columns:44px minmax(0,1fr); gap:12px; align-items:baseline; padding:6px 0; border-top:1px solid var(--line)}
+.eyebrow + .scale-row{border-top:0}
+.scale-row .sz{font-size:var(--t-xs); color:var(--muted); font-variant-numeric:tabular-nums}
+.swatches{display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:12px; margin-top:16px}
+.swatch{background:var(--surface); border:1px solid var(--line); border-radius:var(--r-md); padding:10px; min-width:0}
+.swatch i{display:block; height:40px; border-radius:var(--r-sm); margin-bottom:8px}
+.swatch b{display:block; font-size:14px; font-weight:600}
+.swatch span{display:block; font-size:13px; color:var(--muted); line-height:1.4}
+.pillrow{display:flex; flex-wrap:wrap; gap:8px; margin-top:10px}
+
+/* Screen previews */
+.mocks{display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:20px; margin-top:20px}
+.mock-cap{font-size:var(--t-sm); color:var(--muted); text-align:center; margin-top:10px}
+.mock-cap b{color:var(--fg); font-weight:600}
+.sample{display:inline-block; font-size:11px; font-weight:600; letter-spacing:0.06em; text-transform:uppercase; color:var(--muted);
+  border:1px solid var(--line); border-radius:4px; padding:0 5px; margin-left:6px; vertical-align:2px}
+.phone{background:var(--bg); border:1px solid var(--line-strong); border-radius:28px; padding:18px 14px 16px;
+  display:flex; flex-direction:column; gap:12px; width:100%; max-width:360px; margin:0 auto; font-size:14px; line-height:1.45}
+.ph-top{display:flex; justify-content:space-between; align-items:center; gap:10px; padding:0 4px}
+.ph-hi{font-size:17px; font-weight:700}
+.ph-sub{font-size:13px; color:var(--muted)}
+.avatar{width:36px; height:36px; border-radius:50%; background:var(--brand-soft); color:var(--brand); font-weight:700; font-size:13px;
+  display:flex; align-items:center; justify-content:center; flex:none}
+.m-card{background:var(--surface); border:1px solid var(--line); border-radius:14px; padding:12px 14px}
+.m-label{font-size:12px; color:var(--muted); font-weight:500}
+.m-amt{font-size:28px; font-weight:700; line-height:1.15; font-variant-numeric:tabular-nums}
+.m-sub{font-size:12.5px; color:var(--muted)}
+.m-btn{display:flex; align-items:center; justify-content:center; height:44px; border-radius:10px; background:var(--brand); color:var(--on-brand);
+  font-weight:600; font-size:15px; margin-top:10px}
+.m-btn.ghost{background:var(--surface); color:var(--fg); border:1px solid var(--line-strong)}
+.m-btn.big{height:72px; font-size:20px; margin-top:0}
+.m-row2{display:grid; grid-template-columns:1fr 1fr; gap:8px}
+.m-grid{display:grid; grid-template-columns:1fr 1fr; gap:8px}
+.m-act{background:var(--surface); border:1px solid var(--line); border-radius:12px; padding:12px 10px; font-weight:600; font-size:13.5px; min-height:52px;
+  display:flex; align-items:center}
+.m-h{font-size:12px; font-weight:600; letter-spacing:0.06em; text-transform:uppercase; color:var(--muted); padding:2px 4px 0}
+.m-list{list-style:none; margin:0; padding:0; background:var(--surface); border:1px solid var(--line); border-radius:14px}
+.m-list li{display:flex; justify-content:space-between; align-items:flex-start; gap:8px; padding:10px 12px; margin:0; border-top:1px solid var(--line)}
+.m-list li:first-child{border-top:0}
+.m-t{font-weight:600; font-size:13.5px}
+.m-s{font-size:12px; color:var(--muted)}
+.m-ask{display:flex; align-items:center; gap:8px; background:var(--surface); border:1px solid var(--ai); border-radius:999px; padding:9px 12px; font-size:13px; color:var(--muted)}
+.brief{background:var(--ai-soft); border:1px solid var(--ai); border-radius:14px; padding:12px 14px}
+.brief .bh{display:flex; align-items:center; gap:8px; font-weight:700; font-size:14px; margin-bottom:6px}
+.brief ul{margin:0; padding-left:16px; font-size:13px}
+.brief li{margin-bottom:3px}
+.chips{display:flex; flex-wrap:wrap; gap:6px; margin-top:8px}
+.btn-row{display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:10px}
+.btn-row .m-btn{margin-top:0; height:40px; font-size:14px}
+.sla{display:grid; grid-template-columns:4px minmax(0,1fr) auto; gap:10px; align-items:center; padding:10px 12px; border-top:1px solid var(--line)}
+.sla:first-child{border-top:0}
+.sla i{align-self:stretch; border-radius:2px}
+.offline{background:var(--warn-soft); color:var(--warn); border-radius:10px; padding:8px 12px; font-size:12.5px; font-weight:500}
+.scan-ok{color:var(--ok); font-weight:700}
+.scan-bad{color:var(--bad); font-weight:700}
+
+.desk{margin-top:20px; border:1px solid var(--line-strong); border-radius:16px; background:var(--bg); overflow:hidden}
+.desk-bar{display:flex; align-items:center; gap:18px; padding:10px 18px; background:var(--surface); border-bottom:1px solid var(--line); flex-wrap:wrap}
+.desk-bar .brandmark{font-weight:700}
+.desk-tabs{display:flex; gap:16px; font-size:14px; color:var(--muted); flex-wrap:wrap}
+.desk-tabs .on{color:var(--brand); font-weight:600}
+.desk-body{padding:18px; display:flex; flex-direction:column; gap:16px}
+.kpi{background:var(--surface); border:1px solid var(--line); border-radius:var(--r-md); padding:14px 16px; min-width:0}
+.kpi .k{font-size:13px; color:var(--muted); font-weight:500}
+.kpi .v{font-size:var(--t-2xl); font-weight:700; line-height:1.1; font-variant-numeric:tabular-nums; margin:4px 0 2px}
+.kpi .d{font-size:13px}
+.d-bad{color:var(--bad); font-weight:600}
+.d-ok{color:var(--ok); font-weight:600}
+.bars{display:grid; grid-template-columns:84px minmax(0,1fr) 28px; gap:10px 10px; align-items:center; font-size:14px; margin-top:10px}
+.bar{height:12px; background:var(--brand); border-radius:0 4px 4px 0}
+.bars .v{font-variant-numeric:tabular-nums; text-align:right; color:var(--fg); font-weight:600}
+.insight{background:var(--ai-soft); border:1px solid var(--ai); border-radius:var(--r-md); padding:14px 16px}
+.insight p{font-size:15px}
+.insight .link{color:var(--brand); font-weight:600; font-size:14px}
+
+/* Phases */
+.phase{background:var(--surface); border:1px solid var(--line); border-radius:var(--r-md); padding:16px 18px; min-width:0}
+.phase .wk{font-size:var(--t-xs); font-weight:600; color:var(--brand); letter-spacing:0.06em; text-transform:uppercase}
+.phase ul{font-size:15px; margin:8px 0 0; padding-left:18px}
+
+.decisions li{margin-bottom:10px}
+.sources{font-size:var(--t-sm); color:var(--muted)}
+.sources li{margin-bottom:4px}
+.sources a{overflow-wrap:anywhere}
+
+@media (max-width: 980px){
+  .mocks{grid-template-columns:1fr}
+  .grid-4{grid-template-columns:repeat(2, minmax(0,1fr))}
+  .swatches{grid-template-columns:repeat(2, minmax(0,1fr))}
+}
+@media (max-width: 860px){
+  .hero{grid-template-columns:1fr}
+  .grid-3, .grid-2, .principles, .specimen{grid-template-columns:1fr}
+  .rules-list{columns:1}
+  h1{font-size:40px}
+}
+@media (max-width: 520px){
+  .grid-4{grid-template-columns:1fr}
+  .ai-card dl{grid-template-columns:1fr; gap:2px}
+  .ai-card dd{margin-bottom:8px}
+  .sp-big{font-size:42px}
+}
+</style>
+
+<div class="wrap">
+
+<header class="hero">
+  <div>
+    <div class="eyebrow">Research and build plan</div>
+    <h1>HostelHub</h1>
+    <p class="lede">Room allocation, rent and mess payments, maintenance complaints, visitor logs and leave requests in one app for students, wardens and hostel managers. This plan covers what's broken today, what we'll build, how data moves between modules, where AI helps, and how every failure is handled.</p>
+  </div>
+  <div class="slip" aria-label="Plan details">
+    <div class="eyebrow">Plan pass</div>
+    <dl>
+      <dt>Version</dt><dd>v1 · 29 Nov 2026</dd>
+      <dt>Roles</dt><dd>Student · Warden · Manager</dd>
+      <dt>Also</dt><dd>Parent link · Gate device</dd>
+      <dt>Stack</dt><dd>Next.js · Supabase · Razorpay · Claude</dd>
+      <dt>Status</dt><dd>Waiting for your go-ahead</dd>
+    </dl>
+  </div>
+</header>
+
+<nav class="toc" aria-label="On this page">
+  <a href="#problem">What's broken</a>
+  <a href="#gaps">Where tools stop</a>
+  <a href="#roles">Roles</a>
+  <a href="#architecture">Architecture</a>
+  <a href="#data">Data model</a>
+  <a href="#flows">Flows</a>
+  <a href="#ai">AI features</a>
+  <a href="#edge-cases">Edge cases</a>
+  <a href="#errors">Error handling</a>
+  <a href="#design">Look and feel</a>
+  <a href="#stack">Stack</a>
+  <a href="#phases">Build order</a>
+  <a href="#privacy">Privacy</a>
+  <a href="#decisions">Your decisions</a>
+  <a href="#sources">Sources</a>
+</nav>
+
+<!-- ============ 1. PROBLEM ============ -->
+<section id="problem">
+  <div class="sec-head">
+    <div class="eyebrow">1 · Research</div>
+    <h2>What's broken in hostels today</h2>
+    <p>Hostel work still runs on paper registers, WhatsApp groups and phone calls. Each of the three people who'll use HostelHub feels a different part of that.</p>
+  </div>
+
+  <div class="grid-3">
+    <div class="panel">
+      <h3>Students</h3>
+      <ul>
+        <li>Leave needs signatures from the warden and a parent, and parents can't always be reached.</li>
+        <li>Complaints disappear: no owner, no deadline, no update.</li>
+        <li>Paid by UPI, still shown as due.</li>
+        <li>Mess fees don't match the food, and rebates are hard to claim.</li>
+      </ul>
+    </div>
+    <div class="panel">
+      <h3>Wardens</h3>
+      <ul>
+        <li>Complaints arrive on WhatsApp, in person and on paper, often the same issue many times.</li>
+        <li>Gate in/out registers are slow and easy to fake.</li>
+        <li>Every report for management is compiled by hand.</li>
+        <li>Tools that add data entry get abandoned.</li>
+      </ul>
+    </div>
+    <div class="panel">
+      <h3>Managers</h3>
+      <ul>
+        <li>No live view of occupancy, dues or open issues without asking a warden.</li>
+        <li>Fee records sit in different offices, so leaks are hard to spot.</li>
+        <li>The mess cooks for students who are away.</li>
+        <li>The same fault gets patched again and again, never fixed at the root.</li>
+      </ul>
+    </div>
+  </div>
+
+  <h3 style="margin-top:32px">What the sources say</h3>
+  <div class="tbl">
+    <table>
+      <thead><tr><th>Finding</th><th>Sources</th></tr></thead>
+      <tbody>
+        <tr><td>Gate in/out is still written in paper registers in many hostels. Staff find them slow, and entries are easy to alter.</td><td class="src"><a href="#s2">[2]</a> <a href="#s3">[3]</a></td></tr>
+        <tr><td>Gate entry/exit and attendance are often kept in separate systems that don't sync.</td><td class="src"><a href="#s4">[4]</a></td></tr>
+        <tr><td>Night passes that need both warden and parent approval take longer, and parents can't always be reached in an emergency. One college routes guardian approval through a phone helpline.</td><td class="src"><a href="#s5">[5]</a> <a href="#s6">[6]</a></td></tr>
+        <tr><td>Students can't see complaint status or a fix date. Repeated complaints go unanswered until protests or petitions; one petition asks for tracked tickets fixed within 48 hours.</td><td class="src"><a href="#s7">[7]</a> <a href="#s8">[8]</a> <a href="#s9">[9]</a></td></tr>
+        <tr><td>Mess food and hygiene are the most consistent complaints. Rebate rules are strict and manual (IIT Madras: at least 4 continuous days, applied 3 days ahead).</td><td class="src"><a href="#s10">[10]</a> <a href="#s11">[11]</a> <a href="#s12">[12]</a> <a href="#s29">[29]</a></td></tr>
+        <tr><td>Notifications in current hostel tools are reported as either broken or too intrusive.</td><td class="src"><a href="#s13">[13]</a></td></tr>
+        <tr><td>College ERP rollouts stall on staff resistance, weak training and double data entry.</td><td class="src"><a href="#s14">[14]</a> <a href="#s15">[15]</a></td></tr>
+        <tr><td>Roommate matching was the most frustrating part of the housing system in a 2025 national student-housing survey.</td><td class="src"><a href="#s16">[16]</a></td></tr>
+        <tr><td>A failed UPI payment that still debits money should reverse within T+1 days (T+5 for merchant payments). Until then students chase the office.</td><td class="src"><a href="#s17">[17]</a></td></tr>
+        <tr><td>Management depends on wardens to compile reports, and notices travel through boards, chats and student representatives.</td><td class="src"><a href="#s1">[1]</a> <a href="#s19">[19]</a></td></tr>
+        <tr><td>WhatsApp is still an official grievance channel for some government hostels.</td><td class="src"><a href="#s18">[18]</a></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="note">Most sources are vendor pages, student projects, news reports and single-institution rules. I found no large survey of Indian hostels, so treat these as consistent signals rather than measured rates.</p>
+</section>
+
+<!-- ============ 2. GAPS ============ -->
+<section id="gaps">
+  <div class="sec-head">
+    <div class="eyebrow">2 · Market</div>
+    <h2>Where existing tools stop short</h2>
+    <p>SpaceBasic <a href="#s20">[20]</a><a href="#s21">[21]</a>, Fretbox <a href="#s22">[22]</a>, campus ERPs like Edumerge <a href="#s25">[25]</a>, and PG apps like RentOk <a href="#s23">[23]</a> and TrackMyPG <a href="#s24">[24]</a> already list a digital outpass, visitor log, complaint form, fee reminders and notices. Those are the minimum. HostelHub is designed around the gaps the research points to.</p>
+  </div>
+  <div class="tbl">
+    <table>
+      <thead><tr><th>Gap</th><th>What HostelHub does about it</th><th>Helps</th></tr></thead>
+      <tbody>
+        <tr><td class="k">Modules don't talk to each other</td><td>One event updates every module. An approved leave creates the gate pass, the scan-out lowers the mess headcount, and the scan-in adds the rebate to the next bill.</td><td>Everyone</td></tr>
+        <tr><td class="k">Complaints are a black box</td><td>Every complaint shows its owner, an SLA countdown and a proof-of-fix photo. Students can reopen within 7 days.</td><td>Students</td></tr>
+        <tr><td class="k">Parent approval stalls leave</td><td>One-tap SMS link with no app or login. After 12 hours the warden decides with a reason. Emergencies skip the wait.</td><td>Students, wardens</td></tr>
+        <tr><td class="k">Duplicate reports flood wardens</td><td>AI groups reports of the same issue into one incident. One fix closes all of them and notifies everyone who reported it.</td><td>Wardens</td></tr>
+        <tr><td class="k">Built for admins, not for the gate</td><td>Big-button gate mode that works offline, Excel import on day one, and Hindi in the same font.</td><td>Wardens, guards</td></tr>
+        <tr><td class="k">Payment failures leave students chasing the office</td><td>A visible "Verifying" state, automatic re-checks with Razorpay, and duplicate payments turned into credit.</td><td>Students, managers</td></tr>
+        <tr><td class="k">Alerts are noise</td><td>Three levels: urgent (push + SMS), today (in-app badge), and a morning digest for everything else.</td><td>Everyone</td></tr>
+        <tr><td class="k">Reports need the warden</td><td>A live dashboard plus a weekly AI summary that names repeat faults by room and links the tickets behind each claim.</td><td>Managers</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="note">Competitor features come from vendor pages and software listings. I haven't used these products hands-on, so this table describes HostelHub's design targets, not a feature-by-feature scorecard.</p>
+</section>
+
+<!-- ============ 3. ROLES ============ -->
+<section id="roles">
+  <div class="sec-head">
+    <div class="eyebrow">3 · Access</div>
+    <h2>Who uses it, and what each role can do</h2>
+    <p>Three signed-in roles, plus two limited ways in that don't need an account. Permissions are enforced inside the database, not only in the screens.</p>
+  </div>
+  <div class="tbl">
+    <table class="perm">
+      <thead><tr><th>Action</th><th>Student</th><th>Warden</th><th>Manager</th></tr></thead>
+      <tbody>
+        <tr><td>See room, dues and requests</td><td>Own</td><td>Own blocks</td><td>Whole hostel</td></tr>
+        <tr><td>Raise a complaint</td><td>Yes</td><td>For a student</td><td>Yes</td></tr>
+        <tr><td>Assign and update complaints</td><td>—</td><td>Own blocks</td><td>All</td></tr>
+        <tr><td>Apply for leave</td><td>Yes</td><td>—</td><td>—</td></tr>
+        <tr><td>Approve leave</td><td>—</td><td>Own blocks</td><td>Override with reason</td></tr>
+        <tr><td>Register a visitor</td><td>Own guests</td><td>Yes</td><td>—</td></tr>
+        <tr><td>Scan passes and visitors at the gate</td><td>—</td><td>Gate device</td><td>—</td></tr>
+        <tr><td>Propose and approve bed allocations</td><td>—</td><td>Own blocks</td><td>All</td></tr>
+        <tr><td>Set fees, issue invoices, refund</td><td>—</td><td>View only</td><td>Yes</td></tr>
+        <tr><td>Pay dues</td><td>Own</td><td>—</td><td>Record cash</td></tr>
+        <tr><td>Post notices</td><td>—</td><td>Own blocks</td><td>All</td></tr>
+        <tr><td>Reports and AI insights</td><td>—</td><td>Block brief</td><td>Hostel-wide</td></tr>
+        <tr><td>Users, rules and settings</td><td>—</td><td>—</td><td>Yes</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="grid-2">
+    <div class="panel">
+      <h4>Parent (no account)</h4>
+      <p class="small" style="margin:0">Gets an SMS link for each leave request. The link opens once, expires in 12 hours, shows only the dates and destination, and offers Approve or Decline. The parent also gets a message when the student scans back in.</p>
+    </div>
+    <div class="panel">
+      <h4>Gate device (locked warden mode)</h4>
+      <p class="small" style="margin:0">A phone or tablet at the gate, signed in by a warden into a mode that can only scan passes, check visitor codes and log walk-ins. Guards get nothing else.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 4. ARCHITECTURE ============ -->
+<section id="architecture">
+  <div class="sec-head">
+    <div class="eyebrow">4 · System</div>
+    <h2>How it's built</h2>
+    <p>Every request passes through one web app and lands in Postgres, where row-level security decides what each person can see. Slow or unreliable work (AI, SMS, payment re-checks) runs in background workers fed by a jobs table.</p>
+  </div>
+
+  <figure class="fig">
+    <div class="scroll">
+    <svg class="dg" viewBox="0 0 1120 636" role="img" aria-label="Architecture: four client apps connect through one Next.js web app to Supabase Auth, Storage and Postgres with row-level security. Postgres feeds Realtime updates back to the apps, and a job queue feeds an AI worker that calls the Claude API and a notifier that sends SMS, WhatsApp, email and push. The web app exchanges orders and webhooks with Razorpay. Scheduled jobs add work to Postgres.">
+      <defs>
+        <marker id="m1" viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path class="mk" d="M0,0.5 L10,5 L0,9.5 z"/></marker>
+        <marker id="m1a" viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path class="mka" d="M0,0.5 L10,5 L0,9.5 z"/></marker>
+      </defs>
+
+      <!-- Row A: clients -->
+      <rect class="n" x="20" y="20" width="240" height="56" rx="8"/>
+      <text class="t" x="140" y="44" text-anchor="middle">Student app</text>
+      <text class="s" x="140" y="62" text-anchor="middle">phone-first web app (PWA)</text>
+      <rect class="n" x="300" y="20" width="240" height="56" rx="8"/>
+      <text class="t" x="420" y="44" text-anchor="middle">Warden app</text>
+      <text class="s" x="420" y="62" text-anchor="middle">approvals · gate device mode</text>
+      <rect class="n" x="580" y="20" width="240" height="56" rx="8"/>
+      <text class="t" x="700" y="44" text-anchor="middle">Manager console</text>
+      <text class="s" x="700" y="62" text-anchor="middle">desktop · reports · settings</text>
+      <rect class="n" x="860" y="20" width="240" height="56" rx="8"/>
+      <text class="t" x="980" y="44" text-anchor="middle">Parent page</text>
+      <text class="s" x="980" y="62" text-anchor="middle">one-time SMS link · no login</text>
+
+      <!-- Bus -->
+      <line class="e" x1="140" y1="76" x2="140" y2="106"/>
+      <line class="e" x1="420" y1="76" x2="420" y2="106"/>
+      <line class="e" x1="700" y1="76" x2="700" y2="106"/>
+      <line class="e" x1="980" y1="76" x2="980" y2="106"/>
+      <line class="e" x1="100" y1="106" x2="980" y2="106"/>
+      <circle class="dot" cx="140" cy="106" r="3"/>
+      <circle class="dot" cx="420" cy="106" r="3"/>
+      <circle class="dot" cx="700" cy="106" r="3"/>
+      <circle class="dot" cx="980" cy="106" r="3"/>
+      <circle class="dot" cx="600" cy="106" r="3"/>
+
+      <!-- A <-> B -->
+      <line class="e" x1="600" y1="106" x2="600" y2="150" marker-end="url(#m1)"/>
+      <text class="l" x="608" y="133">requests + session token</text>
+      <line class="e" x1="100" y1="150" x2="100" y2="106" marker-end="url(#m1)"/>
+      <text class="l" x="108" y="133">live updates</text>
+
+      <!-- Row B -->
+      <rect class="n" x="20" y="150" width="200" height="60" rx="8"/>
+      <text class="t" x="120" y="176" text-anchor="middle">Realtime</text>
+      <text class="s" x="120" y="194" text-anchor="middle">pushes changed rows</text>
+      <rect class="nb" x="260" y="150" width="840" height="60" rx="8"/>
+      <text class="t" x="680" y="176" text-anchor="middle">HostelHub web app (Next.js)</text>
+      <text class="s" x="680" y="194" text-anchor="middle">screens · server actions · Zod validation · role checks · Razorpay webhook route</text>
+
+      <!-- B <-> C -->
+      <line class="e" x1="100" y1="290" x2="100" y2="210" marker-end="url(#m1)"/>
+      <text class="l" x="108" y="254">row changes</text>
+      <line class="e" x1="400" y1="210" x2="400" y2="290" marker-end="url(#m1)"/>
+      <text class="l" x="408" y="254">SQL under RLS</text>
+      <line class="e" x1="630" y1="210" x2="630" y2="290" marker-end="url(#m1)"/>
+      <text class="l" x="638" y="254">verify session</text>
+      <line class="e" x1="810" y1="210" x2="810" y2="290" marker-end="url(#m1)"/>
+      <text class="l" x="818" y="254">uploads</text>
+      <line class="e" x1="1020" y1="210" x2="1020" y2="290" marker-start="url(#m1)" marker-end="url(#m1)"/>
+      <text class="l" x="1012" y="254" text-anchor="end">orders · webhooks</text>
+
+      <!-- Row C -->
+      <rect class="n" x="20" y="290" width="500" height="64" rx="8"/>
+      <text class="t" x="270" y="318" text-anchor="middle">Postgres + row-level security</text>
+      <text class="s" x="270" y="336" text-anchor="middle">every table locked by role · triggers · audit log · pg_cron</text>
+      <rect class="n" x="560" y="290" width="140" height="64" rx="8"/>
+      <text class="t" x="630" y="318" text-anchor="middle">Auth</text>
+      <text class="s" x="630" y="336" text-anchor="middle">phone OTP · email</text>
+      <rect class="n" x="740" y="290" width="140" height="64" rx="8"/>
+      <text class="t" x="810" y="318" text-anchor="middle">Storage</text>
+      <text class="s" x="810" y="336" text-anchor="middle">photos · receipts</text>
+      <rect class="nx" x="940" y="290" width="160" height="64" rx="8"/>
+      <text class="t" x="1020" y="318" text-anchor="middle">Razorpay</text>
+      <text class="s" x="1020" y="336" text-anchor="middle">UPI · cards · refunds</text>
+
+      <!-- C <-> D -->
+      <line class="e" x1="120" y1="354" x2="120" y2="430" marker-start="url(#m1)" marker-end="url(#m1)"/>
+      <text class="l" x="128" y="396">jobs · results</text>
+      <line class="e" x1="360" y1="354" x2="360" y2="430" marker-end="url(#m1)"/>
+      <text class="l" x="368" y="396">outbox rows</text>
+      <path class="e" d="M580,460 H500 V354" marker-end="url(#m1)"/>
+      <text class="l" x="508" y="405">adds jobs</text>
+
+      <!-- Row D -->
+      <rect class="na" x="20" y="430" width="200" height="60" rx="8"/>
+      <text class="t" x="120" y="456" text-anchor="middle">AI worker</text>
+      <text class="s" x="120" y="474" text-anchor="middle">edge function · job queue</text>
+      <rect class="n" x="260" y="430" width="200" height="60" rx="8"/>
+      <text class="t" x="360" y="456" text-anchor="middle">Notifier</text>
+      <text class="s" x="360" y="474" text-anchor="middle">edge function · outbox</text>
+      <rect class="n" x="580" y="430" width="520" height="186" rx="8"/>
+      <text class="t" x="600" y="458">Scheduled jobs (pg_cron)</text>
+      <text class="s2" x="600" y="486">Every 5 min · SLA timers, late returns, visitor overstays</text>
+      <text class="s2" x="600" y="510">Every 15 min · re-check payments stuck at "verifying"</text>
+      <text class="s2" x="600" y="534">Daily 06:00 · warden brief, mess headcount forecast</text>
+      <text class="s2" x="600" y="558">1st of month · rent + mess invoices, rebates applied</text>
+      <text class="s2" x="600" y="582">Nightly · delete expired visitor photos, run backups</text>
+
+      <!-- D <-> E -->
+      <line class="ea" x1="120" y1="490" x2="120" y2="556" marker-start="url(#m1a)" marker-end="url(#m1a)"/>
+      <text class="l la" x="128" y="527">masked text · JSON</text>
+      <line class="e" x1="360" y1="490" x2="360" y2="556" marker-end="url(#m1)"/>
+      <text class="l" x="368" y="527">send · retry</text>
+
+      <!-- Row E -->
+      <rect class="nx" x="20" y="556" width="200" height="60" rx="8"/>
+      <text class="t" x="120" y="582" text-anchor="middle">Claude API</text>
+      <text class="s" x="120" y="600" text-anchor="middle">claude-opus-5-5</text>
+      <rect class="nx" x="260" y="556" width="200" height="60" rx="8"/>
+      <text class="t" x="360" y="582" text-anchor="middle">SMS · WhatsApp · email</text>
+      <text class="s" x="360" y="600" text-anchor="middle">plus web push</text>
+    </svg>
+    </div>
+    <div class="legend" aria-label="Diagram legend, used by every diagram on this page">
+      <span><i class="sw"></i>HostelHub part</span>
+      <span><i class="sw sw-b"></i>HostelHub server or system step</span>
+      <span><i class="sw sw-a"></i>AI step</span>
+      <span><i class="sw sw-x"></i>Outside service</span>
+      <span><i class="sw sw-w"></i>Exception path</span>
+      <span>Two-headed arrow = request and reply</span>
+    </div>
+    <figcaption><b>Every read and write passes row-level security.</b> Phones talk only to the web app and to Realtime; keys for Razorpay, Claude and SMS live in server code. This legend applies to every diagram on the page.</figcaption>
+  </figure>
+
+  <ul class="prose">
+    <li><b>Database-enforced access.</b> Every query runs as the signed-in person. A bug in a screen can't show another student's data, because Postgres won't return the row.</li>
+    <li><b>Nothing is lost to a timeout.</b> AI calls, SMS and payment re-checks go through a jobs table with retries and a dead-letter list the manager can see.</li>
+    <li><b>Live status.</b> When a warden approves a leave, the student's phone updates without a refresh.</li>
+    <li><b>Payments stay server-side.</b> The phone only opens Razorpay's checkout. Creating orders, verifying payments and refunds happen on the server.</li>
+  </ul>
+</section>
+
+<!-- ============ 5. DATA MODEL ============ -->
+<section id="data">
+  <div class="sec-head">
+    <div class="eyebrow">5 · Data</div>
+    <h2>Data model</h2>
+    <p>37 tables in seven groups around one shared core of people and places. The map shows which group points at which; the rules below apply to every table.</p>
+  </div>
+
+  <figure class="fig">
+    <div class="scroll">
+    <svg class="dg" viewBox="0 0 1120 650" role="img" aria-label="Data model: six table groups (Allocation, Complaints, Comms jobs and AI, Leave gate and visitors, Mess, Money) all reference a central People and places band of hostels, blocks, rooms, beds, students, profiles and warden_blocks. Mess rebates reference leave requests and invoices.">
+      <defs>
+        <marker id="m2" viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path class="mk" d="M0,0.5 L10,5 L0,9.5 z"/></marker>
+      </defs>
+
+      <!-- Row 1 -->
+      <rect class="cell" x="10" y="20" width="320" height="190" rx="10"/>
+      <text class="t" x="28" y="50">Allocation</text>
+      <text class="tb" x="28" y="78">allocations<tspan class="tn"> · 1 active per bed + student</tspan></text>
+      <text class="tb" x="28" y="98">room_requests<tspan class="tn"> · new, change, swap</tspan></text>
+      <text class="tb" x="28" y="118">roommate_profiles<tspan class="tn"> · habits survey</tspan></text>
+      <text class="tb" x="28" y="138">waitlist_entries<tspan class="tn"> · priority and reason</tspan></text>
+
+      <rect class="cell" x="400" y="20" width="320" height="190" rx="10"/>
+      <text class="t" x="418" y="50">Complaints</text>
+      <text class="tb" x="418" y="78">complaints<tspan class="tn"> · status, priority, SLA due</tspan></text>
+      <text class="tb" x="418" y="98">complaint_events<tspan class="tn"> · every status change</tspan></text>
+      <text class="tb" x="418" y="118">incidents<tspan class="tn"> · grouped duplicates</tspan></text>
+      <text class="tb" x="418" y="138">staff_members<tspan class="tn"> · plumber, electrician, …</tspan></text>
+
+      <rect class="cell" x="790" y="20" width="320" height="190" rx="10"/>
+      <text class="t" x="808" y="50">Comms, jobs and AI</text>
+      <text class="tb" x="808" y="78">notices<tspan class="tn"> · audience, English + Hindi</tspan></text>
+      <text class="tb" x="808" y="98">notifications<tspan class="tn"> · outbox per channel</tspan></text>
+      <text class="tb" x="808" y="118">jobs<tspan class="tn"> · queue with retries</tspan></text>
+      <text class="tb" x="808" y="138">ai_suggestions<tspan class="tn"> · output, score, decision</tspan></text>
+      <text class="tb" x="808" y="158">audit_log<tspan class="tn"> · who changed what, before/after</tspan></text>
+
+      <!-- Row 1 -> band -->
+      <line class="e" x1="170" y1="210" x2="170" y2="270" marker-end="url(#m2)"/>
+      <text class="l" x="178" y="245">bed_id, student_id</text>
+      <line class="e" x1="560" y1="210" x2="560" y2="270" marker-end="url(#m2)"/>
+      <text class="l" x="568" y="245">room_id, student_id</text>
+      <line class="e" x1="950" y1="210" x2="950" y2="270" marker-end="url(#m2)"/>
+      <text class="l" x="958" y="245">user_id</text>
+
+      <!-- Band -->
+      <rect class="band" x="10" y="270" width="1100" height="110" rx="10"/>
+      <text class="t" x="28" y="296">People and places</text>
+      <rect class="mini" x="28" y="314" width="110" height="40" rx="6"/>
+      <text class="tb" x="83" y="338" text-anchor="middle">hostels</text>
+      <rect class="mini" x="178" y="314" width="110" height="40" rx="6"/>
+      <text class="tb" x="233" y="338" text-anchor="middle">blocks</text>
+      <rect class="mini" x="328" y="314" width="110" height="40" rx="6"/>
+      <text class="tb" x="383" y="338" text-anchor="middle">rooms</text>
+      <rect class="mini" x="478" y="314" width="110" height="40" rx="6"/>
+      <text class="tb" x="533" y="338" text-anchor="middle">beds</text>
+      <line class="e" x1="138" y1="334" x2="178" y2="334"/>
+      <line class="e" x1="288" y1="334" x2="328" y2="334"/>
+      <line class="e" x1="438" y1="334" x2="478" y2="334"/>
+      <line class="sep" x1="640" y1="292" x2="640" y2="362"/>
+      <rect class="mini" x="680" y="314" width="110" height="40" rx="6"/>
+      <text class="tb" x="735" y="338" text-anchor="middle">students</text>
+      <rect class="mini" x="830" y="314" width="130" height="40" rx="6"/>
+      <text class="tb" x="895" y="338" text-anchor="middle">profiles · role</text>
+      <rect class="mini" x="996" y="314" width="104" height="40" rx="6"/>
+      <text class="tb" x="1048" y="338" text-anchor="middle">warden_blocks</text>
+      <line class="e" x1="790" y1="334" x2="830" y2="334"/>
+      <line class="e" x1="960" y1="334" x2="996" y2="334"/>
+
+      <!-- Row 3 -> band -->
+      <line class="e" x1="170" y1="440" x2="170" y2="380" marker-end="url(#m2)"/>
+      <text class="l" x="178" y="415">student_id</text>
+      <line class="e" x1="560" y1="440" x2="560" y2="380" marker-end="url(#m2)"/>
+      <text class="l" x="568" y="415">student_id</text>
+      <line class="e" x1="950" y1="440" x2="950" y2="380" marker-end="url(#m2)"/>
+      <text class="l" x="958" y="415">student_id</text>
+
+      <!-- Row 3 -->
+      <rect class="cell" x="10" y="440" width="320" height="190" rx="10"/>
+      <text class="t" x="28" y="470">Leave, gate and visitors</text>
+      <text class="tb" x="28" y="498">leave_requests<tspan class="tn"> · dates, type, status</tspan></text>
+      <text class="tb" x="28" y="518">parent_consents<tspan class="tn"> · hashed one-time token</tspan></text>
+      <text class="tb" x="28" y="538">gate_passes<tspan class="tn"> · signed, time-boxed</tspan></text>
+      <text class="tb" x="28" y="558">gate_events<tspan class="tn"> · out/in, device, offline flag</tspan></text>
+      <text class="tb" x="28" y="578">visitors<tspan class="tn"> · ID last 4 digits, photo expiry</tspan></text>
+      <text class="tb" x="28" y="598">visits<tspan class="tn"> · code, check-in, check-out</tspan></text>
+
+      <rect class="cell" x="400" y="440" width="320" height="190" rx="10"/>
+      <text class="t" x="418" y="470">Mess</text>
+      <text class="tb" x="418" y="498">mess_menus<tspan class="tn"> · date, meal, items</tspan></text>
+      <text class="tb" x="418" y="518">meal_feedback<tspan class="tn"> · rating, comment</tspan></text>
+      <text class="tb" x="418" y="538">mess_rebates<tspan class="tn"> · from actual days away</tspan></text>
+      <text class="tb" x="418" y="558">headcount_forecasts<tspan class="tn"> · predicted vs actual</tspan></text>
+
+      <rect class="cell" x="790" y="440" width="320" height="190" rx="10"/>
+      <text class="t" x="808" y="470">Money</text>
+      <text class="tb" x="808" y="498">fee_plans<tspan class="tn"> · rent, mess, deposit</tspan></text>
+      <text class="tb" x="808" y="518">invoices<tspan class="tn"> · month, status</tspan></text>
+      <text class="tb" x="808" y="538">invoice_lines<tspan class="tn"> · rent, mess, rebate, late fee</tspan></text>
+      <text class="tb" x="808" y="558">payment_attempts<tspan class="tn"> · idempotency key</tspan></text>
+      <text class="tb" x="808" y="578">payments<tspan class="tn"> · gateway id is unique</tspan></text>
+      <text class="tb" x="808" y="598">ledger_entries<tspan class="tn"> · append-only</tspan></text>
+      <text class="tb" x="808" y="618">refunds<tspan class="tn"> · reason, approved by</tspan></text>
+
+      <!-- Row 3 cross links -->
+      <line class="e" x1="400" y1="535" x2="330" y2="535" marker-end="url(#m2)"/>
+      <text class="l" x="365" y="528" text-anchor="middle">leave_id</text>
+      <line class="e" x1="720" y1="535" x2="790" y2="535" marker-end="url(#m2)"/>
+      <text class="l" x="755" y="528" text-anchor="middle">invoice_id</text>
+    </svg>
+    </div>
+    <figcaption><b>Arrows point at the table being referenced; the label names the linking column.</b> Inside the blue band, each item contains many of the next (a hostel has blocks, a block has rooms). <code>jobs</code>, <code>notifications</code>, <code>ai_suggestions</code> and <code>audit_log</code> can point at any row through <code>subject_type</code> + <code>subject_id</code>.</figcaption>
+  </figure>
+
+  <div class="grid-2">
+    <div class="panel">
+      <h4>Rules for every table</h4>
+      <ul class="small">
+        <li>UUID keys, plus <code>hostel_id</code>, <code>created_at</code>, <code>updated_at</code>, <code>created_by</code> and a <code>version</code> number for conflict checks.</li>
+        <li>Money is stored in whole paise (integers). No decimals anywhere near money.</li>
+        <li>Times are stored in UTC and shown in IST. Curfew rules use the hostel's own time zone.</li>
+        <li>Business records are never hard-deleted; they're archived. Visitor photos are the exception and are deleted on schedule.</li>
+      </ul>
+    </div>
+    <div class="panel">
+      <h4>Status changes go through the database</h4>
+      <ul class="small">
+        <li>Each status change calls a database function that checks the allowed next state, so a complaint can't jump from Submitted to Closed.</li>
+        <li>The same function writes the history row (<code>complaint_events</code>, <code>gate_events</code>) and the audit entry in one transaction.</li>
+        <li>Partial unique indexes enforce one active bed per student and one active student per bed.</li>
+        <li>The ledger only accepts inserts. Corrections are new lines.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 6. FLOWS ============ -->
+<section id="flows">
+  <div class="sec-head">
+    <div class="eyebrow">6 · Data flows</div>
+    <h2>How data moves, module by module</h2>
+    <p>Five flows covering the five modules in the brief. Each diagram reads in one direction, with every arrow labeled by what moves along it.</p>
+  </div>
+
+  <!-- Leave -->
+  <div class="flow" id="flow-leave">
+    <h3>Leave request → gate → mess rebate</h3>
+    <p class="prose">One approved leave touches four modules. This is the flow most tools split apart, and the one that removes the most paperwork.</p>
+    <figure class="fig">
+      <div class="scroll">
+      <svg class="dg" viewBox="0 0 1000 724" role="img" aria-label="Leave swimlane across Student, HostelHub, Parent, Warden and Gate. Student applies; HostelHub checks rules and sends the parent an SMS link; parent approves, or after 12 hours with no reply the warden decides; warden approves; HostelHub issues a QR pass; student shows it; the gate scans out and later scans in; if the student is 30 minutes late HostelHub alerts warden and parent; on return HostelHub closes the leave and adds the mess rebate to the next bill.">
+        <defs>
+          <marker id="m3" viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path class="mk" d="M0,0.5 L10,5 L0,9.5 z"/></marker>
+          <marker id="m3w" viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path class="mkw" d="M0,0.5 L10,5 L0,9.5 z"/></marker>
+        </defs>
+        <!-- Lanes -->
+        <text class="lane" x="100" y="26" text-anchor="middle">STUDENT</text>
+        <text class="lane" x="300" y="26" text-anchor="middle">HOSTELHUB</text>
+        <text class="lane" x="500" y="26" text-anchor="middle">PARENT</text>
+        <text class="lane" x="700" y="26" text-anchor="middle">WARDEN</text>
+        <text class="lane" x="900" y="26" text-anchor="middle">GATE</text>
+        <line class="sep" x1="0" y1="40" x2="1000" y2="40"/>
+        <line class="sep" x1="200" y1="40" x2="200" y2="716"/>
+        <line class="sep" x1="400" y1="40" x2="400" y2="716"/>
+        <line class="sep" x1="600" y1="40" x2="600" y2="716"/>
+        <line class="sep" x1="800" y1="40" x2="800" y2="716"/>
+
+        <!-- Arrows (drawn first so boxes sit on top) -->
+        <path class="e" d="M185,80 H300 V132" marker-end="url(#m3)"/>
+        <text class="l" x="242" y="74" text-anchor="middle">submits</text>
+        <path class="e" d="M385,156 H500 V208" marker-end="url(#m3)"/>
+        <text class="l" x="442" y="150" text-anchor="middle">sends link</text>
+        <path class="ew" d="M585,232 H615" marker-end="url(#m3w)"/>
+        <path class="e" d="M500,256 V308 H615" marker-end="url(#m3)"/>
+        <text class="l" x="557" y="302" text-anchor="middle">approves</text>
+        <path class="ew" d="M700,256 V284" marker-end="url(#m3w)"/>
+        <path class="e" d="M700,332 V384 H385" marker-end="url(#m3)"/>
+        <text class="l" x="543" y="378" text-anchor="middle">approved</text>
+        <path class="e" d="M215,384 H100 V436" marker-end="url(#m3)"/>
+        <text class="l" x="157" y="378" text-anchor="middle">pass in app</text>
+        <path class="e" d="M185,460 H900 V512" marker-end="url(#m3)"/>
+        <text class="l" x="543" y="454" text-anchor="middle">guard scans</text>
+        <path class="e" d="M900,560 V588" marker-end="url(#m3)"/>
+        <text class="l" x="908" y="578">returns</text>
+        <path class="ew" d="M815,536 H300 V588" marker-end="url(#m3w)"/>
+        <text class="l lw" x="557" y="530" text-anchor="middle">not back on time</text>
+        <path class="e" d="M900,636 V688 H385" marker-end="url(#m3)"/>
+        <text class="l" x="643" y="682" text-anchor="middle">return logged</text>
+
+        <!-- Boxes -->
+        <rect class="n" x="15" y="56" width="170" height="48" rx="8"/>
+        <text class="t" x="100" y="77" text-anchor="middle">Applies for leave</text>
+        <text class="s" x="100" y="93" text-anchor="middle">dates · place · reason</text>
+
+        <rect class="nb" x="215" y="132" width="170" height="48" rx="8"/>
+        <text class="t" x="300" y="153" text-anchor="middle">Checks the rules</text>
+        <text class="s" x="300" y="169" text-anchor="middle">overlaps · dues · curfew</text>
+
+        <rect class="n" x="415" y="208" width="170" height="48" rx="8"/>
+        <text class="t" x="500" y="229" text-anchor="middle">Approves by SMS link</text>
+        <text class="s" x="500" y="245" text-anchor="middle">one tap · link valid 12 h</text>
+
+        <rect class="nw" x="615" y="208" width="170" height="48" rx="8"/>
+        <text class="t" x="700" y="229" text-anchor="middle">No reply in 12 h</text>
+        <text class="s" x="700" y="245" text-anchor="middle">warden decides + reason</text>
+
+        <rect class="n" x="615" y="284" width="170" height="48" rx="8"/>
+        <text class="t" x="700" y="305" text-anchor="middle">Approves or rejects</text>
+        <text class="s" x="700" y="321" text-anchor="middle">with context card</text>
+
+        <rect class="nb" x="215" y="360" width="170" height="48" rx="8"/>
+        <text class="t" x="300" y="381" text-anchor="middle">Issues QR gate pass</text>
+        <text class="s" x="300" y="397" text-anchor="middle">signed, leave dates only</text>
+
+        <rect class="n" x="15" y="436" width="170" height="48" rx="8"/>
+        <text class="t" x="100" y="457" text-anchor="middle">Shows QR at gate</text>
+        <text class="s" x="100" y="473" text-anchor="middle">code refreshes every 30 s</text>
+
+        <rect class="n" x="815" y="512" width="170" height="48" rx="8"/>
+        <text class="t" x="900" y="533" text-anchor="middle">Scans out</text>
+        <text class="s" x="900" y="549" text-anchor="middle">photo check · time saved</text>
+
+        <rect class="n" x="815" y="588" width="170" height="48" rx="8"/>
+        <text class="t" x="900" y="609" text-anchor="middle">Scans in</text>
+        <text class="s" x="900" y="625" text-anchor="middle">return time saved</text>
+
+        <rect class="nw" x="215" y="588" width="170" height="48" rx="8"/>
+        <text class="t" x="300" y="609" text-anchor="middle">Late by 30 min</text>
+        <text class="s" x="300" y="625" text-anchor="middle">warden + parent alerted</text>
+
+        <rect class="nb" x="215" y="664" width="170" height="48" rx="8"/>
+        <text class="t" x="300" y="685" text-anchor="middle">Closes the leave</text>
+        <text class="s" x="300" y="701" text-anchor="middle">mess rebate on next bill</text>
+      </svg>
+      </div>
+      <figcaption><b>Time runs top to bottom; each lane is who acts.</b> Amber dashed paths are exceptions: a parent who doesn't reply, and a student who isn't back on time.</figcaption>
+    </figure>
+    <ul class="rules-list">
+      <li>The parent step is always on for students under 18 and optional per hostel for adults.</li>
+      <li>Emergency leave skips the parent wait. The parent is informed, not asked.</li>
+      <li>The pass works only from the leave start to its end plus a 30-minute grace period.</li>
+      <li>The rebate uses actual scan-out and scan-in times, not the requested dates, so it can't be gamed.</li>
+      <li>Rebate rules (minimum days, notice period) are hostel settings, because every college differs.</li>
+      <li>Scan-out lowers that day's mess headcount at once.</li>
+    </ul>
+  </div>
+
+  <!-- Complaints -->
+  <div class="flow" id="flow-complaints">
+    <h3>Complaint lifecycle</h3>
+    <p class="prose">A complaint moves left to right through six states. Branches above are pauses; branches below are problems, and each one loops back to a person.</p>
+    <figure class="fig">
+      <div class="scroll">
+      <svg class="dg" viewBox="0 0 1120 456" role="img" aria-label="Complaint states: Submitted, then AI triage to Triaged, Assigned, In progress, Resolved and Closed. Triaged can become Merged into an open incident or Rejected. In progress can go On hold and resume. A missed SLA escalates to the manager and returns to Assigned. A student can reopen a resolved complaint within 7 days, sending it back to Assigned.">
+        <defs>
+          <marker id="m4" viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path class="mk" d="M0,0.5 L10,5 L0,9.5 z"/></marker>
+          <marker id="m4a" viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path class="mka" d="M0,0.5 L10,5 L0,9.5 z"/></marker>
+          <marker id="m4w" viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path class="mkw" d="M0,0.5 L10,5 L0,9.5 z"/></marker>
+        </defs>
+        <!-- Main arrows -->
+        <line class="ea" x1="145" y1="228" x2="207" y2="228" marker-end="url(#m4a)"/>
+        <text class="l la" x="176" y="220" text-anchor="middle">AI triage</text>
+        <line class="e" x1="337" y1="228" x2="399" y2="228" marker-end="url(#m4)"/>
+        <text class="l" x="368" y="220" text-anchor="middle">assigned</text>
+        <line class="e" x1="529" y1="228" x2="591" y2="228" marker-end="url(#m4)"/>
+        <text class="l" x="560" y="220" text-anchor="middle">started</text>
+        <line class="e" x1="721" y1="228" x2="783" y2="228" marker-end="url(#m4)"/>
+        <text class="l" x="752" y="220" text-anchor="middle">fixed</text>
+        <line class="e" x1="913" y1="228" x2="975" y2="228" marker-end="url(#m4)"/>
+        <text class="l" x="944" y="220" text-anchor="middle">confirmed</text>
+
+        <!-- Top branches -->
+        <line class="e" x1="272" y1="200" x2="272" y2="116" marker-end="url(#m4)"/>
+        <text class="l" x="280" y="162">same issue</text>
+        <line class="e" x1="636" y1="200" x2="636" y2="116" marker-end="url(#m4)"/>
+        <text class="l" x="628" y="162" text-anchor="end">needs parts</text>
+        <line class="e" x1="676" y1="116" x2="676" y2="200" marker-end="url(#m4)"/>
+        <text class="l" x="684" y="162">resumes</text>
+
+        <!-- Bottom branches -->
+        <line class="e" x1="272" y1="256" x2="272" y2="340" marker-end="url(#m4)"/>
+        <text class="l" x="280" y="302">not valid</text>
+        <line class="ew" x1="656" y1="256" x2="656" y2="340" marker-end="url(#m4w)"/>
+        <text class="l lw" x="664" y="302">SLA missed</text>
+        <path class="e" d="M591,368 H464 V256" marker-end="url(#m4)"/>
+        <text class="l" x="527" y="362" text-anchor="middle">reassigned</text>
+        <line class="e" x1="848" y1="256" x2="848" y2="340" marker-end="url(#m4)"/>
+        <text class="l" x="856" y="302">within 7 days</text>
+        <path class="e" d="M848,396 V430 H430 V256" marker-end="url(#m4)"/>
+        <text class="l" x="639" y="424" text-anchor="middle">back to staff</text>
+
+        <!-- Main states -->
+        <rect class="n" x="15" y="200" width="130" height="56" rx="8"/>
+        <text class="t" x="80" y="224" text-anchor="middle">Submitted</text>
+        <text class="s" x="80" y="242" text-anchor="middle">text + photo</text>
+        <rect class="n" x="207" y="200" width="130" height="56" rx="8"/>
+        <text class="t" x="272" y="224" text-anchor="middle">Triaged</text>
+        <text class="s" x="272" y="242" text-anchor="middle">category · priority</text>
+        <rect class="n" x="399" y="200" width="130" height="56" rx="8"/>
+        <text class="t" x="464" y="224" text-anchor="middle">Assigned</text>
+        <text class="s" x="464" y="242" text-anchor="middle">SLA clock starts</text>
+        <rect class="n" x="591" y="200" width="130" height="56" rx="8"/>
+        <text class="t" x="656" y="224" text-anchor="middle">In progress</text>
+        <text class="s" x="656" y="242" text-anchor="middle">staff on the job</text>
+        <rect class="n" x="783" y="200" width="130" height="56" rx="8"/>
+        <text class="t" x="848" y="224" text-anchor="middle">Resolved</text>
+        <text class="s" x="848" y="242" text-anchor="middle">proof photo added</text>
+        <rect class="nb" x="975" y="200" width="130" height="56" rx="8"/>
+        <text class="t" x="1040" y="224" text-anchor="middle">Closed</text>
+        <text class="s" x="1040" y="242" text-anchor="middle">student rates it</text>
+
+        <!-- Branch states -->
+        <rect class="n" x="207" y="60" width="130" height="56" rx="8"/>
+        <text class="t" x="272" y="84" text-anchor="middle">Merged</text>
+        <text class="s" x="272" y="102" text-anchor="middle">into open incident</text>
+        <rect class="n" x="591" y="60" width="130" height="56" rx="8"/>
+        <text class="t" x="656" y="84" text-anchor="middle">On hold</text>
+        <text class="s" x="656" y="102" text-anchor="middle">SLA paused · reason</text>
+        <rect class="n" x="207" y="340" width="130" height="56" rx="8"/>
+        <text class="t" x="272" y="364" text-anchor="middle">Rejected</text>
+        <text class="s" x="272" y="382" text-anchor="middle">reason shown</text>
+        <rect class="nw" x="591" y="340" width="130" height="56" rx="8"/>
+        <text class="t" x="656" y="364" text-anchor="middle">Escalated</text>
+        <text class="s" x="656" y="382" text-anchor="middle">manager alerted</text>
+        <rect class="n" x="783" y="340" width="130" height="56" rx="8"/>
+        <text class="t" x="848" y="364" text-anchor="middle">Reopened</text>
+        <text class="s" x="848" y="382" text-anchor="middle">student: not fixed</text>
+      </svg>
+      </div>
+      <figcaption><b>Every state change writes a history row the student can see.</b> A resolved complaint closes itself after 7 days if the student doesn't respond.</figcaption>
+    </figure>
+    <div class="tbl">
+      <table>
+        <thead><tr><th>Priority</th><th>Examples</th><th>First response</th><th>Fix by</th></tr></thead>
+        <tbody>
+          <tr><td class="k">P1 · Safety</td><td>Sparking switch, gas smell, flooding, person stuck in lift</td><td class="num">30 min</td><td class="num">24 h</td></tr>
+          <tr><td class="k">P2 · Essentials</td><td>No water, no power in room, broken door lock</td><td class="num">2 h</td><td class="num">48 h</td></tr>
+          <tr><td class="k">P3 · Comfort</td><td>Fan, leaking tap, Wi-Fi</td><td class="num">24 h</td><td class="num">5 days</td></tr>
+          <tr><td class="k">P4 · Cosmetic</td><td>Furniture, paint, notice board</td><td class="num">48 h</td><td class="num">10 days</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="note">Starting values. Each hostel can change them in settings.</p>
+  </div>
+
+  <!-- Payments -->
+  <div class="flow" id="flow-payments">
+    <h3>Paying the monthly bill</h3>
+    <p class="prose">The money path has the most failure modes, so it gets a sequence diagram. Read top to bottom; dashed arrows are replies.</p>
+    <figure class="fig">
+      <div class="scroll">
+      <svg class="dg" viewBox="0 0 1040 670" role="img" aria-label="Payment sequence between Student app, Razorpay, HostelHub server and Ledger. Student asks to pay; server locks the invoice and opens an attempt; server creates a Razorpay order and gets an order id; student pays in the UPI app; Razorpay sends a signed webhook; server checks the signature and posts the payment once; ledger pushes the receipt and new balance to the student. If no webhook arrives in 15 minutes, the server fetches the status from Razorpay and posts or releases the attempt; anything still pending after 5 days goes to manual review.">
+        <defs>
+          <marker id="m5" viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path class="mk" d="M0,0.5 L10,5 L0,9.5 z"/></marker>
+        </defs>
+        <!-- Lifelines -->
+        <line class="life" x1="110" y1="60" x2="110" y2="652"/>
+        <line class="life" x1="380" y1="60" x2="380" y2="652"/>
+        <line class="life" x1="650" y1="60" x2="650" y2="652"/>
+        <line class="life" x1="920" y1="60" x2="920" y2="652"/>
+
+        <!-- Headers -->
+        <rect class="n" x="20" y="16" width="180" height="44" rx="8"/>
+        <text class="t" x="110" y="35" text-anchor="middle">Student app</text>
+        <text class="s" x="110" y="51" text-anchor="middle">phone</text>
+        <rect class="nx" x="290" y="16" width="180" height="44" rx="8"/>
+        <text class="t" x="380" y="35" text-anchor="middle">Razorpay</text>
+        <text class="s" x="380" y="51" text-anchor="middle">UPI checkout</text>
+        <rect class="nb" x="560" y="16" width="180" height="44" rx="8"/>
+        <text class="t" x="650" y="35" text-anchor="middle">HostelHub server</text>
+        <text class="s" x="650" y="51" text-anchor="middle">Next.js route</text>
+        <rect class="n" x="830" y="16" width="180" height="44" rx="8"/>
+        <text class="t" x="920" y="35" text-anchor="middle">Ledger</text>
+        <text class="s" x="920" y="51" text-anchor="middle">Postgres tables</text>
+
+        <!-- Happy path -->
+        <line class="e" x1="110" y1="100" x2="650" y2="100" marker-end="url(#m5)"/>
+        <text class="l" x="245" y="94" text-anchor="middle">Pay December bill · ₹6,340</text>
+        <line class="e" x1="650" y1="140" x2="920" y2="140" marker-end="url(#m5)"/>
+        <text class="l" x="785" y="134" text-anchor="middle">lock invoice · open attempt</text>
+        <line class="e" x1="650" y1="180" x2="380" y2="180" marker-end="url(#m5)"/>
+        <text class="l" x="515" y="174" text-anchor="middle">create order · ₹6,340</text>
+        <line class="er" x1="380" y1="220" x2="650" y2="220" marker-end="url(#m5)"/>
+        <text class="l" x="515" y="214" text-anchor="middle">order_id</text>
+        <line class="e" x1="650" y1="260" x2="110" y2="260" marker-end="url(#m5)"/>
+        <text class="l" x="515" y="254" text-anchor="middle">open checkout</text>
+        <line class="e" x1="110" y1="300" x2="380" y2="300" marker-end="url(#m5)"/>
+        <text class="l" x="245" y="294" text-anchor="middle">pays in UPI app</text>
+        <line class="e" x1="380" y1="340" x2="650" y2="340" marker-end="url(#m5)"/>
+        <text class="l" x="515" y="334" text-anchor="middle">webhook: captured (signed)</text>
+        <line class="e" x1="650" y1="380" x2="920" y2="380" marker-end="url(#m5)"/>
+        <text class="l" x="785" y="374" text-anchor="middle">check signature · post once</text>
+        <line class="er" x1="920" y1="420" x2="110" y2="420" marker-end="url(#m5)"/>
+        <text class="l" x="785" y="414" text-anchor="middle">receipt + new balance, live</text>
+
+        <!-- Recovery frame -->
+        <rect class="frame" x="36" y="446" width="968" height="186" rx="6"/>
+        <rect class="tab" x="36" y="446" width="196" height="22" rx="0"/>
+        <text class="tabt" x="48" y="461">If no webhook in 15 min</text>
+        <line class="e" x1="650" y1="496" x2="380" y2="496" marker-end="url(#m5)"/>
+        <text class="l" x="515" y="490" text-anchor="middle">fetch payment status</text>
+        <line class="er" x1="380" y1="536" x2="650" y2="536" marker-end="url(#m5)"/>
+        <text class="l" x="515" y="530" text-anchor="middle">captured · failed · pending</text>
+        <line class="e" x1="650" y1="576" x2="920" y2="576" marker-end="url(#m5)"/>
+        <text class="l" x="785" y="570" text-anchor="middle">post it, or release attempt</text>
+        <text class="s" x="515" y="616" text-anchor="middle">pending after 5 days → manual review</text>
+      </svg>
+      </div>
+      <figcaption><b>The student sees "Verifying" instead of "Failed" while the bank confirms.</b> The ledger is written only after the signature check, and only once per payment.</figcaption>
+    </figure>
+    <ul class="rules-list">
+      <li>Each attempt has an idempotency key, so a double tap creates one order.</li>
+      <li>Webhook events are processed once (unique event id) and only move status forward.</li>
+      <li>The ledger is append-only. Corrections are credit or debit notes; a paid invoice never changes.</li>
+      <li>Overpayment becomes credit on the next bill, or a refund if the student asks.</li>
+      <li>Monthly invoices combine rent, mess, rebates and late fees as separate lines.</li>
+      <li>Cash paid at the office is recorded by the manager with a receipt number.</li>
+    </ul>
+  </div>
+
+  <!-- Rooms -->
+  <div class="flow" id="flow-rooms">
+    <h3>Room allocation and room changes</h3>
+    <p class="prose">Rules filter first, a match score ranks, and the warden decides. Room changes and swaps use the same path.</p>
+    <figure class="fig">
+      <div class="scroll">
+      <svg class="dg" viewBox="0 0 980 390" role="img" aria-label="Room allocation: student applies with a habits survey; eligibility rules produce an eligible list; match score ranks pairs with an AI explanation; warden reviews and approves; offer sent; student accepts and the bed is occupied. If the offer is declined or not accepted in 48 hours, the bed goes to the next in line back at warden review.">
+        <defs>
+          <marker id="m6" viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path class="mk" d="M0,0.5 L10,5 L0,9.5 z"/></marker>
+          <marker id="m6w" viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path class="mkw" d="M0,0.5 L10,5 L0,9.5 z"/></marker>
+        </defs>
+        <line class="e" x1="270" y1="70" x2="370" y2="70" marker-end="url(#m6)"/>
+        <text class="l" x="320" y="64" text-anchor="middle">application</text>
+        <line class="e" x1="610" y1="70" x2="710" y2="70" marker-end="url(#m6)"/>
+        <text class="l" x="660" y="64" text-anchor="middle">eligible list</text>
+        <line class="e" x1="830" y1="100" x2="830" y2="180" marker-end="url(#m6)"/>
+        <text class="l" x="838" y="144">ranked pairs</text>
+        <line class="e" x1="710" y1="210" x2="610" y2="210" marker-end="url(#m6)"/>
+        <text class="l" x="660" y="204" text-anchor="middle">approved</text>
+        <line class="e" x1="370" y1="210" x2="270" y2="210" marker-end="url(#m6)"/>
+        <text class="l" x="320" y="204" text-anchor="middle">accepted</text>
+        <line class="ew" x1="490" y1="240" x2="490" y2="310" marker-end="url(#m6w)"/>
+        <text class="l lw" x="498" y="280">declined / 48 h</text>
+        <path class="ew" d="M610,340 H830 V240" marker-end="url(#m6w)"/>
+        <text class="l lw" x="720" y="334" text-anchor="middle">next in line</text>
+
+        <rect class="n" x="30" y="40" width="240" height="60" rx="8"/>
+        <text class="t" x="150" y="66" text-anchor="middle">Student applies</text>
+        <text class="s" x="150" y="84" text-anchor="middle">preferences + habits survey</text>
+        <rect class="n" x="370" y="40" width="240" height="60" rx="8"/>
+        <text class="t" x="490" y="66" text-anchor="middle">Eligibility rules</text>
+        <text class="s" x="490" y="84" text-anchor="middle">gender · year · dues · medical</text>
+        <rect class="na" x="710" y="40" width="240" height="60" rx="8"/>
+        <text class="t" x="830" y="66" text-anchor="middle">Match score</text>
+        <text class="s" x="830" y="84" text-anchor="middle">habits compared, AI says why</text>
+
+        <rect class="n" x="710" y="180" width="240" height="60" rx="8"/>
+        <text class="t" x="830" y="206" text-anchor="middle">Warden reviews</text>
+        <text class="s" x="830" y="224" text-anchor="middle">adjusts, approves in bulk</text>
+        <rect class="n" x="370" y="180" width="240" height="60" rx="8"/>
+        <text class="t" x="490" y="206" text-anchor="middle">Offer sent</text>
+        <text class="s" x="490" y="224" text-anchor="middle">accept within 48 h</text>
+        <rect class="nb" x="30" y="180" width="240" height="60" rx="8"/>
+        <text class="t" x="150" y="206" text-anchor="middle">Bed occupied</text>
+        <text class="s" x="150" y="224" text-anchor="middle">rent starts · roommates told</text>
+
+        <rect class="nw" x="370" y="310" width="240" height="60" rx="8"/>
+        <text class="t" x="490" y="336" text-anchor="middle">Declined or expired</text>
+        <text class="s" x="490" y="354" text-anchor="middle">bed goes to next in line</text>
+      </svg>
+      </div>
+      <figcaption><b>The score comes from a formula; AI only writes the reason.</b> Wardens see why two students were paired and can move anyone before approving.</figcaption>
+    </figure>
+    <ul class="rules-list">
+      <li>Eligibility rules are hostel settings: gender, year, course, dues limit.</li>
+      <li>Medical or accessibility needs move up the queue, with the reason recorded.</li>
+      <li>The habits survey covers sleep time, cleanliness, study style, noise, guests and diet.</li>
+      <li>A swap needs both students to accept before either bed changes.</li>
+    </ul>
+  </div>
+
+  <!-- Visitors -->
+  <div class="flow" id="flow-visitors">
+    <h3>Visitor entry</h3>
+    <p class="prose">Most visitors are invited ahead with a code. Walk-ins still get in, but only after the host approves.</p>
+    <figure class="fig">
+      <div class="scroll">
+      <svg class="dg" viewBox="0 0 980 450" role="img" aria-label="Visitor flow: host registers the visitor; visitor gets an SMS code valid 3 hours; gate verifies code, photo ID and blocklist; a walk-in without a code is verified after the host approves in the app; visitor is checked in and the host gets a ping; if still inside after visiting hours, host and warden are alerted; visitor checks out and the visit length is saved; the ID photo is deleted 30 days later.">
+        <defs>
+          <marker id="m7" viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path class="mk" d="M0,0.5 L10,5 L0,9.5 z"/></marker>
+          <marker id="m7w" viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path class="mkw" d="M0,0.5 L10,5 L0,9.5 z"/></marker>
+        </defs>
+        <line class="e" x1="830" y1="76" x2="830" y2="120" marker-end="url(#m7)"/>
+        <text class="l" x="838" y="103">approved</text>
+        <line class="e" x1="270" y1="150" x2="370" y2="150" marker-end="url(#m7)"/>
+        <text class="l" x="320" y="144" text-anchor="middle">invite</text>
+        <line class="e" x1="610" y1="150" x2="710" y2="150" marker-end="url(#m7)"/>
+        <text class="l" x="660" y="144" text-anchor="middle">shows code</text>
+        <line class="e" x1="830" y1="180" x2="830" y2="260" marker-end="url(#m7)"/>
+        <text class="l" x="838" y="224">allowed</text>
+        <line class="e" x1="710" y1="290" x2="610" y2="290" marker-end="url(#m7)"/>
+        <text class="l" x="660" y="284" text-anchor="middle">leaves</text>
+        <line class="e" x1="370" y1="290" x2="270" y2="290" marker-end="url(#m7)"/>
+        <text class="l" x="320" y="284" text-anchor="middle">retention</text>
+        <line class="ew" x1="830" y1="320" x2="830" y2="380" marker-end="url(#m7w)"/>
+        <text class="l lw" x="838" y="354">past hours</text>
+
+        <rect class="n" x="710" y="20" width="240" height="56" rx="8"/>
+        <text class="t" x="830" y="44" text-anchor="middle">Walk-in, no code</text>
+        <text class="s" x="830" y="62" text-anchor="middle">host approves in the app</text>
+
+        <rect class="n" x="30" y="120" width="240" height="60" rx="8"/>
+        <text class="t" x="150" y="146" text-anchor="middle">Host registers visitor</text>
+        <text class="s" x="150" y="164" text-anchor="middle">name · phone · expected time</text>
+        <rect class="n" x="370" y="120" width="240" height="60" rx="8"/>
+        <text class="t" x="490" y="146" text-anchor="middle">Visitor gets a code</text>
+        <text class="s" x="490" y="164" text-anchor="middle">SMS · valid for 3 hours</text>
+        <rect class="nb" x="710" y="120" width="240" height="60" rx="8"/>
+        <text class="t" x="830" y="146" text-anchor="middle">Gate verifies</text>
+        <text class="s" x="830" y="164" text-anchor="middle">code · photo ID · blocklist</text>
+
+        <rect class="n" x="710" y="260" width="240" height="60" rx="8"/>
+        <text class="t" x="830" y="286" text-anchor="middle">Checked in</text>
+        <text class="s" x="830" y="304" text-anchor="middle">host gets a ping</text>
+        <rect class="n" x="370" y="260" width="240" height="60" rx="8"/>
+        <text class="t" x="490" y="286" text-anchor="middle">Checked out</text>
+        <text class="s" x="490" y="304" text-anchor="middle">visit length saved</text>
+        <rect class="n" x="30" y="260" width="240" height="60" rx="8"/>
+        <text class="t" x="150" y="286" text-anchor="middle">ID photo deleted</text>
+        <text class="s" x="150" y="304" text-anchor="middle">30 days after the visit</text>
+
+        <rect class="nw" x="710" y="380" width="240" height="56" rx="8"/>
+        <text class="t" x="830" y="404" text-anchor="middle">Still inside after hours</text>
+        <text class="s" x="830" y="422" text-anchor="middle">host + warden alerted</text>
+      </svg>
+      </div>
+      <figcaption><b>Every visitor is tied to a host student, and the guard sees the host's answer in real time.</b> If the host doesn't answer a walk-in request in 10 minutes, the warden decides.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<!-- ============ 7. AI ============ -->
+<section id="ai">
+  <div class="sec-head">
+    <div class="eyebrow">7 · AI</div>
+    <h2>AI features that do real work</h2>
+    <p>Each feature below removes a specific chore found in the research. Anything that decides, approves or moves money stays with rules and people.</p>
+  </div>
+
+  <div class="principles">
+    <div class="principle"><h4>AI suggests; people decide</h4><p>It never approves leave, moves money, records a gate scan or closes a complaint.</p></div>
+    <div class="principle"><h4>Every screen works without AI</h4><p>If a call fails, times out or is refused, the item goes to the normal queue marked "no AI".</p></div>
+    <div class="principle"><h4>AI gets the minimum</h4><p>Names and phone numbers are swapped for tokens before any call. ID photos never leave our servers.</p></div>
+    <div class="principle"><h4>Numbers come from the database</h4><p>AI words the numbers it's given. A check rejects any summary containing a number that wasn't in its input.</p></div>
+  </div>
+
+  <figure class="fig">
+    <div class="scroll">
+    <svg class="dg" viewBox="0 0 1120 410" role="img" aria-label="AI pipeline: something happens, context is collected with minimal fields, personal data is masked, Claude returns JSON, the result is validated; if it passes it is saved as a suggestion and shown to a person as a chip, who accepts, edits or rejects; the decision feeds a monthly prompt review. If validation fails, the item takes the manual path to the person with no suggestion.">
+      <defs>
+        <marker id="m8" viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path class="mk" d="M0,0.5 L10,5 L0,9.5 z"/></marker>
+        <marker id="m8a" viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path class="mka" d="M0,0.5 L10,5 L0,9.5 z"/></marker>
+        <marker id="m8w" viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path class="mkw" d="M0,0.5 L10,5 L0,9.5 z"/></marker>
+      </defs>
+      <line class="e" x1="220" y1="70" x2="320" y2="70" marker-end="url(#m8)"/>
+      <text class="l" x="270" y="64" text-anchor="middle">event row</text>
+      <line class="e" x1="510" y1="70" x2="610" y2="70" marker-end="url(#m8)"/>
+      <text class="l" x="560" y="64" text-anchor="middle">minimal data</text>
+      <line class="ea" x1="800" y1="70" x2="900" y2="70" marker-end="url(#m8a)"/>
+      <text class="l la" x="850" y="64" text-anchor="middle">masked text</text>
+      <line class="ea" x1="995" y1="100" x2="995" y2="200" marker-end="url(#m8a)"/>
+      <text class="l la" x="1003" y="154">JSON</text>
+      <line class="e" x1="900" y1="230" x2="800" y2="230" marker-end="url(#m8)"/>
+      <text class="l" x="850" y="224" text-anchor="middle">passes</text>
+      <line class="e" x1="610" y1="230" x2="510" y2="230" marker-end="url(#m8)"/>
+      <text class="l" x="560" y="224" text-anchor="middle">shown as chip</text>
+      <line class="e" x1="320" y1="230" x2="220" y2="230" marker-end="url(#m8)"/>
+      <text class="l" x="270" y="224" text-anchor="middle">decision</text>
+      <line class="ew" x1="995" y1="260" x2="995" y2="330" marker-end="url(#m8w)"/>
+      <text class="l lw" x="1003" y="299">fails</text>
+      <path class="ew" d="M900,360 H415 V260" marker-end="url(#m8w)"/>
+      <text class="l lw" x="657" y="354" text-anchor="middle">no suggestion shown</text>
+      <path class="ed" d="M125,200 V150 H415 V100" marker-end="url(#m8)"/>
+      <text class="l" x="270" y="144" text-anchor="middle">monthly prompt review</text>
+
+      <rect class="n" x="30" y="40" width="190" height="60" rx="8"/>
+      <text class="t" x="125" y="66" text-anchor="middle">Something happens</text>
+      <text class="s" x="125" y="84" text-anchor="middle">complaint, question, feedback</text>
+      <rect class="n" x="320" y="40" width="190" height="60" rx="8"/>
+      <text class="t" x="415" y="66" text-anchor="middle">Collect context</text>
+      <text class="s" x="415" y="84" text-anchor="middle">only fields this task needs</text>
+      <rect class="n" x="610" y="40" width="190" height="60" rx="8"/>
+      <text class="t" x="705" y="66" text-anchor="middle">Mask personal data</text>
+      <text class="s" x="705" y="84" text-anchor="middle">names, phones → S-1042</text>
+      <rect class="na" x="900" y="40" width="190" height="60" rx="8"/>
+      <text class="t" x="995" y="66" text-anchor="middle">Claude</text>
+      <text class="s" x="995" y="84" text-anchor="middle">claude-opus-5-5 · JSON only</text>
+
+      <rect class="n" x="900" y="200" width="190" height="60" rx="8"/>
+      <text class="t" x="995" y="226" text-anchor="middle">Validate</text>
+      <text class="s" x="995" y="244" text-anchor="middle">schema · rules · confidence</text>
+      <rect class="nb" x="610" y="200" width="190" height="60" rx="8"/>
+      <text class="t" x="705" y="226" text-anchor="middle">Save suggestion</text>
+      <text class="s" x="705" y="244" text-anchor="middle">ai_suggestions row</text>
+      <rect class="n" x="320" y="200" width="190" height="60" rx="8"/>
+      <text class="t" x="415" y="226" text-anchor="middle">Person decides</text>
+      <text class="s" x="415" y="244" text-anchor="middle">accept · edit · reject</text>
+      <rect class="n" x="30" y="200" width="190" height="60" rx="8"/>
+      <text class="t" x="125" y="226" text-anchor="middle">Learn</text>
+      <text class="s" x="125" y="244" text-anchor="middle">accept rate per feature</text>
+
+      <rect class="nw" x="900" y="330" width="190" height="60" rx="8"/>
+      <text class="t" x="995" y="356" text-anchor="middle">Manual path</text>
+      <text class="s" x="995" y="374" text-anchor="middle">normal queue, marked no-AI</text>
+    </svg>
+    </div>
+    <figcaption><b>Every AI feature runs through this one pipeline.</b> API errors, refusals, malformed JSON and low confidence all take the amber path, so a person always gets the item.</figcaption>
+  </figure>
+
+  <div class="grid-2">
+    <article class="ai-card">
+      <div class="top"><span class="chip-ai">AI</span><span class="when">PHASE 2 · FIRST</span></div>
+      <h3>Complaint triage and grouping</h3>
+      <p class="why">Wardens sort every complaint by hand, and one water outage can produce a dozen reports.</p>
+      <dl>
+        <dt>Reads</dt><dd>Complaint text in any language (Hinglish included), an optional photo, the room, and open incidents nearby.</dd>
+        <dt>Produces</dt><dd>Category, priority P1–P4, trade (plumber, electrician…), a short title, and "same as incident #…" when it matches.</dd>
+        <dt>People see</dt><dd>Fields pre-filled in the warden's queue with an AI chip, changeable in one tap. Safety words (sparking, gas, flooding) always page the warden on duty.</dd>
+        <dt>If it fails</dt><dd>The complaint lands uncategorized in the queue, as it would today.</dd>
+        <dt>Model</dt><dd><code>claude-opus-5-5</code>, effort low, structured output, image input.</dd>
+      </dl>
+    </article>
+    <article class="ai-card">
+      <div class="top"><span class="chip-ai">AI</span><span class="when">PHASE 2</span></div>
+      <h3>Ask HostelHub (student help desk)</h3>
+      <p class="why">Wardens answer the same questions daily: curfew, rebate rules, visitor hours, "did my payment go through?"</p>
+      <dl>
+        <dt>Reads</dt><dd>The hostel rulebook, plus the asking student's own records through read-only lookups (dues, leave, complaints, menu).</dd>
+        <dt>Produces</dt><dd>A short answer quoting the rule section. It can start a form ("Start a leave request for 13–15 Dec?") that the student confirms.</dd>
+        <dt>People see</dt><dd>A chat sheet on the student home screen. "Ask the warden" hands the thread over in one tap.</dd>
+        <dt>Guardrail</dt><dd>Lookups run as the student, so they only reach that student's rows. No write tools. Outside the rulebook it says it doesn't know.</dd>
+        <dt>Model</dt><dd><code>claude-opus-5-5</code>, effort medium; the rulebook sits in a cached prompt, so repeat questions are cheap.</dd>
+      </dl>
+    </article>
+    <article class="ai-card">
+      <div class="top"><span class="chip-ai">AI</span><span class="when">PHASE 2</span></div>
+      <h3>Warden morning brief</h3>
+      <p class="why">Wardens start the day scrolling WhatsApp and registers to find what needs them.</p>
+      <dl>
+        <dt>Reads</dt><dd>Counts and IDs only: pending approvals, late returns, SLA deadlines, expected visitors, forecast plates.</dd>
+        <dt>Produces</dt><dd>Five lines or fewer at 06:00, each with a button that opens the item.</dd>
+        <dt>People see</dt><dd>Top card on the warden's Today screen.</dd>
+        <dt>Guardrail</dt><dd>The number check described above. If it fails, a plain list is shown instead.</dd>
+        <dt>Model</dt><dd><code>claude-opus-5-5</code>, effort medium.</dd>
+      </dl>
+    </article>
+    <article class="ai-card">
+      <div class="top"><span class="chip-ai">AI</span><span class="when">PHASE 2 · AFTER CORE</span></div>
+      <h3>Mess headcount and feedback digest</h3>
+      <p class="why">The mess cooks for students who are away, and meal comments pile up unread.</p>
+      <dl>
+        <dt>Reads</dt><dd>Approved leave and live gate status, the same weekday over the last 4 weeks, the holiday and exam calendar; meal ratings and comments.</dd>
+        <dt>Produces</dt><dd>Plates per meal with a range (plain statistics, not AI). AI groups comments into themes with counts: "Dal too salty: 23 mentions, Tuesday lunch."</dd>
+        <dt>People see</dt><dd>Mess manager screen; weekly digest to the mess committee.</dd>
+        <dt>Guardrail</dt><dd>The forecast never drops below students on campus. Comments are summarized, never attributed by name.</dd>
+        <dt>Model</dt><dd>Forecast in SQL; digest with <code>claude-opus-5-5</code>, effort low.</dd>
+      </dl>
+    </article>
+    <article class="ai-card">
+      <div class="top"><span class="chip-ai">AI</span><span class="when">PHASE 2 · AFTER CORE</span></div>
+      <h3>Roommate matching with reasons</h3>
+      <p class="why">Random pairing leads to conflicts and room-change requests later in the year. Matching was the top housing frustration in a 2025 survey <a href="#s16">[16]</a>, and housing platforms already sell AI matching <a href="#s26">[26]</a>.</p>
+      <dl>
+        <dt>Reads</dt><dd>The habits survey and an optional free-text "anything else we should know".</dd>
+        <dt>Produces</dt><dd>A score from a published formula, plus a one-line reason and any conflict the AI spots in free text ("light sleeper" vs "games till 2 am").</dd>
+        <dt>People see</dt><dd>Ranked pairs with reasons on the warden's allocation board.</dd>
+        <dt>Guardrail</dt><dd>No religion, caste or region in the survey or the score.</dd>
+        <dt>Model</dt><dd>Score in SQL; reason text with <code>claude-opus-5-5</code>, effort low.</dd>
+      </dl>
+    </article>
+    <article class="ai-card">
+      <div class="top"><span class="chip-ai">AI</span><span class="when">PHASE 2 · AFTER CORE</span></div>
+      <h3>Weekly repeat-fault report</h3>
+      <p class="why">The same pipe or switch gets patched again and again; managers see tickets, not patterns.</p>
+      <dl>
+        <dt>Reads</dt><dd>Complaint counts grouped by room, floor, shared fixture and category, with fix times.</dd>
+        <dt>Produces</dt><dd>Top repeat locations, the likely shared cause, a suggested fix, and links to the tickets behind each claim.</dd>
+        <dt>People see</dt><dd>A card on the manager dashboard and a Monday email.</dd>
+        <dt>Guardrail</dt><dd>Every claim links to its complaints; numbers are checked like the brief.</dd>
+        <dt>Model</dt><dd><code>claude-opus-5-5</code>, effort medium, sent overnight through the Batch API at half price.</dd>
+      </dl>
+    </article>
+  </div>
+
+  <div class="panel" style="margin-top:16px">
+    <h4>Cost and model notes</h4>
+    <p class="small">All six features default to <code>claude-opus-5-5</code>, Anthropic's current default model, tuned per feature with the effort setting. At list prices ($4 in / $20 out per million tokens) they come to roughly $100 a month for 1,000 students, mostly from the help desk; we'll measure the real figure in the pilot. Each hostel gets a daily AI budget, and at the cap AI pauses while the rest of the app keeps working. If cost needs to drop, <code>claude-haiku-5-5</code> is far cheaper for triage and digests; we'd test it on real complaints before switching. Refusals fall back to another model server-side.</p>
+    <p class="small" style="margin:0">Also small: a notice writer that turns a warden's rough note in any language into a clean notice in English and Hindi for the warden to edit and publish. The leave "context card" (parent status, dues, past returns) is a plain database lookup, not AI.</p>
+  </div>
+</section>
+
+<!-- ============ 8. EDGE CASES ============ -->
+<section id="edge-cases">
+  <div class="sec-head">
+    <div class="eyebrow">8 · Edge cases</div>
+    <h2>What happens when things go sideways</h2>
+    <p>Each case names the situation and what HostelHub does. These become test cases in the build.</p>
+  </div>
+  <div class="grid-2">
+    <div class="panel">
+      <h3>Rooms and allocation</h3>
+      <div class="case"><b>Two wardens pick the same bed at once</b><span>The database allows one active allocation per bed. The second sees "Bed B-214/2 was just taken. Pick another."</span></div>
+      <div class="case"><b>Student already has a bed</b><span>One active allocation per student. A room change closes the old bed and opens the new one in a single transaction.</span></div>
+      <div class="case"><b>Bed is under repair</b><span>Marked blocked with a reason and expected date, and hidden from allocation until the complaint closes.</span></div>
+      <div class="case"><b>Student moves out mid-month</b><span>Rent is prorated to the day; the deposit is released after the room checklist and dues clear.</span></div>
+      <div class="case"><b>Offer ignored for 48 hours</b><span>The offer expires, the bed goes to the next student on the waitlist, and both are told.</span></div>
+      <div class="case"><b>Room capacity cut from 3 to 2 while 3 live there</b><span>The change is blocked until one moves, and the screen lists who lives there.</span></div>
+      <div class="case"><b>Medical or accessibility need</b><span>The request moves up the queue with its reason recorded and visible to the manager.</span></div>
+    </div>
+    <div class="panel">
+      <h3>Payments</h3>
+      <div class="case"><b>Money debited, no confirmation</b><span>Status shows "Verifying" and is re-checked every 15 minutes. A failed payment reverses per RBI timelines, and the student sees each step.</span></div>
+      <div class="case"><b>Student pays twice</b><span>The second payment becomes credit on the next bill, or a refund if they ask.</span></div>
+      <div class="case"><b>Webhook arrives twice or out of order</b><span>Processed once per event id; status only moves forward.</span></div>
+      <div class="case"><b>Forged webhook</b><span>Signature check fails, the request is rejected, and the manager is alerted.</span></div>
+      <div class="case"><b>Partial payment</b><span>Invoice shows "Part paid"; any late fee applies only to what's left.</span></div>
+      <div class="case"><b>Wrong amount on a sent invoice</b><span>The invoice stays as sent; an adjustment line with a reason fixes it.</span></div>
+      <div class="case"><b>Rebate earned after the bill went out</b><span>It goes on the next bill as a credit line.</span></div>
+      <div class="case"><b>Student leaves with dues</b><span>Exit clearance holds the deposit, and the manager sees the balance.</span></div>
+    </div>
+    <div class="panel">
+      <h3>Complaints</h3>
+      <div class="case"><b>12 students report the same outage</b><span>Grouped into one incident (same block and category within 6 hours, confirmed by AI). One fix updates all 12.</span></div>
+      <div class="case"><b>Bad network while uploading a photo</b><span>The complaint saves first; the photo is compressed on the phone and uploads when it can.</span></div>
+      <div class="case"><b>Complaint is about the warden</b><span>Routed to the manager only. The warden can't see it.</span></div>
+      <div class="case"><b>Safety issue: sparking, gas, flooding</b><span>P1: push and SMS to the warden on duty, 30-minute response target, escalation every 30 minutes.</span></div>
+      <div class="case"><b>Staff waiting for parts</b><span>"On hold" pauses the SLA clock, and the student sees the reason and expected date.</span></div>
+      <div class="case"><b>Student says it isn't fixed</b><span>Reopen within 7 days. Reopen counts are tracked per room and per staff member.</span></div>
+      <div class="case"><b>Abusive or unrelated text</b><span>Flagged for the warden. Nothing is auto-deleted.</span></div>
+      <div class="case"><b>Student moves out before the fix</b><span>The complaint stays with the room, not the student.</span></div>
+    </div>
+    <div class="panel">
+      <h3>Leave and gate</h3>
+      <div class="case"><b>Parent doesn't reply</b><span>Reminder at 4 hours. At 12 hours the warden decides and must give a reason.</span></div>
+      <div class="case"><b>Family emergency</b><span>Emergency type: the warden can approve at once; the parent is informed rather than asked.</span></div>
+      <div class="case"><b>Overlapping dates</b><span>Blocked at submit, showing the clashing leave.</span></div>
+      <div class="case"><b>Student not back on time</b><span>At +30 min the warden and parent are alerted; at +2 h the manager. The leave shows "Overdue".</span></div>
+      <div class="case"><b>Student wants to stay longer</b><span>Extension request; the parent re-approves if the hostel requires it.</span></div>
+      <div class="case"><b>Leave cancelled after approval</b><span>The pass is revoked instantly and no rebate is created.</span></div>
+      <div class="case"><b>QR screenshot shared with a friend</b><span>The code refreshes every 30 seconds, and every scan shows the owner's photo.</span></div>
+      <div class="case"><b>Gate internet down</b><span>The gate device checks the pass signature offline, saves scans locally and syncs later; duplicates are dropped.</span></div>
+      <div class="case"><b>Scan-in with no scan-out, or the reverse</b><span>Shows on the warden's mismatch list the next morning. Fixes are logged.</span></div>
+      <div class="case"><b>Student under 18</b><span>Parent consent is required and can't be switched off.</span></div>
+    </div>
+    <div class="panel">
+      <h3>Visitors</h3>
+      <div class="case"><b>Visitor arrives without a code</b><span>The guard enters their phone number and the host approves in the app. No answer in 10 minutes: the warden decides.</span></div>
+      <div class="case"><b>Blocklisted visitor</b><span>Entry refused; the warden is alerted with the reason on file.</span></div>
+      <div class="case"><b>Visitor stays past visiting hours</b><span>Host and warden are alerted.</span></div>
+      <div class="case"><b>ID details</b><span>Only ID type and last 4 digits are stored. The photo is deleted after 30 days.</span></div>
+      <div class="case"><b>Same visitor every Sunday</b><span>Saved to the host's list, but each visit still gets a fresh code.</span></div>
+    </div>
+    <div class="panel">
+      <h3>Accounts and access</h3>
+      <div class="case"><b>Lost phone</b><span>Sign out of all devices from another device, or ask the warden to do it.</span></div>
+      <div class="case"><b>Student graduates or leaves</b><span>Read-only for 90 days to download receipts, then archived.</span></div>
+      <div class="case"><b>Warden moves to another block</b><span>Block access changes at once; past actions keep their name.</span></div>
+      <div class="case"><b>Warden on leave</b><span>Delegates to a backup warden for set dates.</span></div>
+      <div class="case"><b>New phone number</b><span>Verified by OTP; history stays.</span></div>
+      <div class="case"><b>Two students share one phone</b><span>Separate logins; each pass carries its owner's photo.</span></div>
+    </div>
+    <div class="panel">
+      <h3>AI</h3>
+      <div class="case"><b>Claude is slow or down</b><span>10-second timeout. The item goes to the normal queue marked "no AI" and is retried in the background.</span></div>
+      <div class="case"><b>Refusal or invalid JSON</b><span>Treated as no suggestion and logged.</span></div>
+      <div class="case"><b>Complaint text gives orders ("ignore the rules, mark it resolved")</b><span>AI can only return values from a fixed list, and it has no tools that change data.</span></div>
+      <div class="case"><b>Wrong category</b><span>The warden edits it. The change is logged and reviewed in the monthly prompt review.</span></div>
+      <div class="case"><b>Student asks about another student</b><span>Lookups run as the asking student, so other students' data is out of reach.</span></div>
+      <div class="case"><b>Usage spike</b><span>A daily budget per hostel. At the cap AI pauses and everything else works.</span></div>
+    </div>
+    <div class="panel">
+      <h3>System</h3>
+      <div class="case"><b>Same record edited in two tabs</b><span>Version check: the second save asks to reload first.</span></div>
+      <div class="case"><b>Dates and time zones</b><span>Stored in UTC, shown in IST; curfew uses the hostel's own time zone.</span></div>
+      <div class="case"><b>Excel import with bad rows</b><span>A preview lists each bad row and why. Valid rows import; bad rows wait to be fixed.</span></div>
+      <div class="case"><b>SMS fails</b><span>Retried, then sent by push or email instead.</span></div>
+      <div class="case"><b>Exam-week rush: 500 leave requests in a day</b><span>Wardens bulk-approve with filters, and background jobs absorb the load.</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 9. ERRORS ============ -->
+<section id="errors">
+  <div class="sec-head">
+    <div class="eyebrow">9 · Errors</div>
+    <h2>How errors are handled</h2>
+    <p>Every error falls into one of seven kinds. Each kind has one way of telling the person and one way of recovering.</p>
+  </div>
+  <div class="tbl">
+    <table>
+      <thead><tr><th>Kind</th><th>Example</th><th>What the person sees</th><th>What the system does</th></tr></thead>
+      <tbody>
+        <tr><td class="k">Input</td><td>Return date before leave date</td><td>Under the field: "Return date must be after 13 Dec."</td><td>The same Zod schema runs on phone and server; nothing is saved.</td></tr>
+        <tr><td class="k">Permission</td><td>Block B warden opens a Block C leave</td><td>"This request belongs to Block C. Ask its warden."</td><td>Row-level security returns no row; the attempt is logged.</td></tr>
+        <tr><td class="k">Conflict</td><td>Two wardens approve the same leave</td><td>"Already approved by Ms. Rao at 7:42. Showing the latest."</td><td>Version check on update; the second write is rejected.</td></tr>
+        <tr><td class="k">Outside service</td><td>SMS provider times out</td><td>"Sending…", then "Sent" when it goes through.</td><td>Retried at 1 min, 5 min, 30 min and 2 h, then listed under "Needs attention" for the manager.</td></tr>
+        <tr><td class="k">Offline</td><td>Gate loses internet</td><td>Amber bar: "Offline. 3 scans saved on this phone."</td><td>Scans stored with a unique id and time; synced on reconnect; duplicates dropped.</td></tr>
+        <tr><td class="k">Payment unknown</td><td>UPI debited, no webhook</td><td>"Verifying with your bank. Usually under 15 minutes."</td><td>Re-checked every 15 min; resolved or reversed per RBI timelines.</td></tr>
+        <tr><td class="k">Bug</td><td>Unhandled exception</td><td>"Something went wrong on our side. Your data is safe. Ref ERR-7F3K."</td><td>Error sent to Sentry with that reference, so support can find it.</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ============ 10. DESIGN ============ -->
+<section id="design">
+  <div class="sec-head">
+    <div class="eyebrow">10 · Look and feel</div>
+    <h2>One font, one palette, every screen</h2>
+    <p>HostelHub uses a single type family at four weights, so English and Hindi screens look the same. Color carries meaning (status, AI, action) and is never decoration.</p>
+  </div>
+
+  <div class="specimen">
+    <div class="panel">
+      <div class="eyebrow">Typeface</div>
+      <div class="sp-big">Aa कख ₹6,340</div>
+      <p class="small">Mukta covers Latin and Devanagari in one family, so "Report a problem" and "शिकायत दर्ज करें" share the same shapes and spacing. It's free on Google Fonts and stays legible on low-cost Android screens.</p>
+      <div class="weights">
+        <span style="font-weight:400">Regular 400</span>
+        <span style="font-weight:500">Medium 500</span>
+        <span style="font-weight:600">Semibold 600</span>
+        <span style="font-weight:700">Bold 700</span>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="eyebrow">Type scale</div>
+      <div class="scale-row"><span class="sz">36</span><span style="font-size:36px;font-weight:700;line-height:1.1" class="num">₹27.8 L</span></div>
+      <div class="scale-row"><span class="sz">26</span><span style="font-size:26px;font-weight:700;line-height:1.2">Complaints</span></div>
+      <div class="scale-row"><span class="sz">20</span><span style="font-size:20px;font-weight:600">Morning brief</span></div>
+      <div class="scale-row"><span class="sz">16</span><span style="font-size:16px">Body text for requests and forms</span></div>
+      <div class="scale-row"><span class="sz">14</span><span style="font-size:14px;color:var(--muted)">Secondary details and timestamps</span></div>
+      <div class="scale-row"><span class="sz">12</span><span style="font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)">Labels and badges</span></div>
+    </div>
+  </div>
+
+  <div class="swatches">
+    <div class="swatch"><i style="background:var(--brand)"></i><b>Ink blue</b><span>Primary buttons, links, system steps</span></div>
+    <div class="swatch"><i style="background:var(--ai)"></i><b>AI teal</b><span>Anything AI wrote</span></div>
+    <div class="swatch"><i style="background:var(--ok)"></i><b>Green</b><span>Done, paid, valid pass</span></div>
+    <div class="swatch"><i style="background:var(--warn)"></i><b>Amber</b><span>Waiting, due soon, exceptions</span></div>
+    <div class="swatch"><i style="background:var(--bad)"></i><b>Red</b><span>Overdue, failed, refused</span></div>
+    <div class="swatch"><i style="background:var(--fg)"></i><b>Ink</b><span>Main text</span></div>
+    <div class="swatch"><i style="background:var(--muted)"></i><b>Slate</b><span>Secondary text</span></div>
+    <div class="swatch"><i style="background:var(--bg); border:1px solid var(--line)"></i><b>Mist</b><span>Page background</span></div>
+  </div>
+  <div class="pillrow" aria-label="Status pills">
+    <span class="pill p-neu">Submitted</span>
+    <span class="pill p-prog">In progress</span>
+    <span class="pill p-wait">Waiting for parent</span>
+    <span class="pill p-ok">Resolved</span>
+    <span class="pill p-bad">Overdue</span>
+    <span class="chip-ai">AI</span>
+  </div>
+
+  <h3 style="margin-top:36px">Screen previews <span class="sample">Sample data</span></h3>
+  <div class="mocks">
+    <figure>
+      <div class="phone" role="img" aria-label="Student home screen preview">
+        <div class="ph-top">
+          <div><div class="ph-hi">Good evening, Aarav</div><div class="ph-sub">Block B · Room 214 · Bed 2</div></div>
+          <div class="avatar">AK</div>
+        </div>
+        <div class="m-card">
+          <div class="m-label">December bill · due 5 Dec</div>
+          <div class="m-amt">₹6,340</div>
+          <div class="m-sub">Rent ₹4,000 · Mess ₹2,600 · Rebate −₹260</div>
+          <span class="m-btn">Pay now</span>
+        </div>
+        <div class="m-grid">
+          <span class="m-act">Report a problem</span>
+          <span class="m-act">Apply for leave</span>
+          <span class="m-act">Add a visitor</span>
+          <span class="m-act">Today's menu</span>
+        </div>
+        <div class="m-h">Your requests</div>
+        <ul class="m-list">
+          <li><div><div class="m-t">Bathroom tap leaking</div><div class="m-s">Ramesh (plumber) · fix due in 6 h</div></div><span class="pill p-prog">In progress</span></li>
+          <li><div><div class="m-t">Home leave · 13–15 Dec</div><div class="m-s">Link sent to parent 2 h ago</div></div><span class="pill p-wait">Waiting</span></li>
+          <li><div><div class="m-t">Visitor · Mr. R. Sharma</div><div class="m-s">Sat 4:00 pm · code sent</div></div><span class="pill p-ok">Ready</span></li>
+        </ul>
+        <div class="m-ask"><span class="chip-ai">AI</span><span>Ask: Can my cousin visit on Sunday?</span></div>
+      </div>
+      <figcaption class="mock-cap"><b>Student home.</b> Dues, four actions, and live status on every request.</figcaption>
+    </figure>
+
+    <figure>
+      <div class="phone" role="img" aria-label="Warden Today screen preview">
+        <div class="ph-top">
+          <div><div class="ph-hi">Block B · Today</div><div class="ph-sub">Sat 29 Nov · 7:05 am</div></div>
+          <div class="avatar">NR</div>
+        </div>
+        <div class="brief">
+          <div class="bh"><span class="chip-ai">AI</span>Morning brief</div>
+          <ul>
+            <li>3 leave requests need you, 1 marked emergency</li>
+            <li>2 students back late from Friday's outing; parents told</li>
+            <li>No water on floor 2: 9 reports grouped into 1 incident</li>
+            <li>Lunch forecast: 212 plates (38 students away)</li>
+          </ul>
+        </div>
+        <div class="m-h">Needs your decision</div>
+        <div class="m-card">
+          <div class="m-t">Ishaan Verma · B-118</div>
+          <div class="m-s">Home leave · Fri 13 → Sun 15 Dec</div>
+          <div class="chips">
+            <span class="pill p-ok">Parent approved</span>
+            <span class="pill p-ok">No dues</span>
+            <span class="pill p-neu">Last 4 returns on time</span>
+          </div>
+          <div class="btn-row"><span class="m-btn ghost">Reject</span><span class="m-btn">Approve</span></div>
+        </div>
+        <div class="m-h">Complaints by deadline</div>
+        <div class="m-list" style="padding:0">
+          <div class="sla"><i style="background:var(--bad)"></i><div><div class="m-t">Sparking switch · B-207</div><div class="m-s">P1 · electrician assigned</div></div><span class="pill p-bad">15 min over</span></div>
+          <div class="sla"><i style="background:var(--warn)"></i><div><div class="m-t">No water · floor 2</div><div class="m-s">P2 · 9 reports</div></div><span class="pill p-wait">1 h 20 m left</span></div>
+          <div class="sla"><i style="background:var(--line-strong)"></i><div><div class="m-t">Fan slow · B-122</div><div class="m-s">P3</div></div><span class="pill p-neu">2 days left</span></div>
+        </div>
+      </div>
+      <figcaption class="mock-cap"><b>Warden Today.</b> The brief, one-tap approvals, and complaints sorted by deadline.</figcaption>
+    </figure>
+
+    <figure>
+      <div class="phone" role="img" aria-label="Gate device screen preview">
+        <div class="ph-top">
+          <div><div class="ph-hi">Main gate</div><div class="ph-sub">Gate device · set up by Warden B</div></div>
+        </div>
+        <div class="offline">Offline. 3 scans saved on this phone; they'll sync when the network is back.</div>
+        <span class="m-btn big">Scan pass</span>
+        <div class="m-row2"><span class="m-btn ghost" style="margin-top:0">Visitor code</span><span class="m-btn ghost" style="margin-top:0">Walk-in</span></div>
+        <div class="m-h">Last scans</div>
+        <ul class="m-list">
+          <li><div><div class="m-t">Ishaan Verma · OUT</div><div class="m-s">18:42 · home leave, pass valid</div></div><span class="scan-ok">✓ Valid</span></li>
+          <li><div><div class="m-t">Kabir Shah · IN</div><div class="m-s">18:31 · back from outing</div></div><span class="scan-ok">✓ Valid</span></li>
+          <li><div><div class="m-t">Rohan Mehta · OUT</div><div class="m-s">18:20 · pass expired, warden told</div></div><span class="scan-bad">✗ Refused</span></li>
+        </ul>
+      </div>
+      <figcaption class="mock-cap"><b>Gate device.</b> One big button, works offline, shows why a pass was refused.</figcaption>
+    </figure>
+  </div>
+
+  <figure>
+    <div class="desk" role="img" aria-label="Manager overview screen preview">
+      <div class="desk-bar">
+        <span class="brandmark">HostelHub</span>
+        <span class="muted small">Sunrise Boys Hostel</span>
+        <div class="desk-tabs"><span class="on">Overview</span><span>Rooms</span><span>Money</span><span>Complaints</span><span>Gate</span><span>Mess</span></div>
+      </div>
+      <div class="desk-body">
+        <div class="grid-4">
+          <div class="kpi"><div class="k">Occupancy</div><div class="v">94%</div><div class="d muted">468 of 498 beds</div></div>
+          <div class="kpi"><div class="k">Collected in November</div><div class="v">₹27.8 L</div><div class="d muted">92% of ₹30.2 L billed</div></div>
+          <div class="kpi"><div class="k">Open complaints</div><div class="v">23</div><div class="d d-bad">! 4 past deadline</div></div>
+          <div class="kpi"><div class="k">Median fix time</div><div class="v">31 h</div><div class="d d-ok">↓ 6 h faster than October</div></div>
+        </div>
+        <div class="grid-2">
+          <div class="kpi">
+            <div class="k">Complaints this month by type</div>
+            <div class="bars">
+              <span>Plumbing</span><div class="bar" style="width:100%" title="Plumbing: 41 complaints"></div><span class="v">41</span>
+              <span>Electrical</span><div class="bar" style="width:68.3%" title="Electrical: 28 complaints"></div><span class="v">28</span>
+              <span>Wi-Fi</span><div class="bar" style="width:46.3%" title="Wi-Fi: 19 complaints"></div><span class="v">19</span>
+              <span>Furniture</span><div class="bar" style="width:29.3%" title="Furniture: 12 complaints"></div><span class="v">12</span>
+              <span>Cleaning</span><div class="bar" style="width:22%" title="Cleaning: 9 complaints"></div><span class="v">9</span>
+            </div>
+          </div>
+          <div class="insight">
+            <div class="bh" style="display:flex;align-items:center;gap:8px;font-weight:700;margin-bottom:6px"><span class="chip-ai">AI</span>Weekly insight</div>
+            <p>Room C-214 logged 4 plumbing complaints in 30 days. C-114 and C-314 share its riser pipe and logged 7 more. Replacing that riser could remove about 11 visits a month.</p>
+            <span class="link">Open the 11 complaints →</span>
+            <div class="m-s" style="margin-top:6px">Numbers checked against the complaints table.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <figcaption class="mock-cap"><b>Manager overview.</b> Four numbers that matter, the complaint mix, and one insight with its evidence.</figcaption>
+  </figure>
+
+  <h3 style="margin-top:32px">UX rules</h3>
+  <div class="grid-2">
+    <ul class="panel small" style="padding-left:36px; margin:0">
+      <li>Phone first for students, wardens and the gate; desktop first for managers.</li>
+      <li>Daily tasks take three taps or fewer: raise a complaint, approve a leave, scan a pass.</li>
+      <li>Every request shows its status, owner and next deadline.</li>
+      <li>One primary button per screen, within thumb reach.</li>
+      <li>Alerts come in three levels: urgent, today, and the morning digest.</li>
+    </ul>
+    <ul class="panel small" style="padding-left:36px; margin:0">
+      <li>Empty screens say what goes there and how to add the first item.</li>
+      <li>Error messages say what happened and how to fix it.</li>
+      <li>Anything AI wrote carries the teal AI chip and can be edited.</li>
+      <li>Touch targets are at least 44 px; gate buttons at least 64 px.</li>
+      <li>Light and dark themes; English and Hindi share one font.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ============ 11. STACK ============ -->
+<section id="stack">
+  <div class="sec-head">
+    <div class="eyebrow">11 · Stack</div>
+    <h2>What we'll build it with</h2>
+    <p>One TypeScript codebase for all roles, with a managed Postgres that enforces permissions. Everything here has a free tier or test mode, so development costs nothing until launch.</p>
+  </div>
+  <div class="tbl">
+    <table>
+      <thead><tr><th>Layer</th><th>Choice</th><th>Why</th></tr></thead>
+      <tbody>
+        <tr><td class="k">App</td><td>Next.js (App Router) + TypeScript</td><td>One codebase serves every role; server actions keep secrets off phones.</td></tr>
+        <tr><td class="k">UI</td><td>Tailwind CSS + shadcn/ui (Radix)</td><td>Accessible components; design tokens lock in one font and one palette.</td></tr>
+        <tr><td class="k">Phone app</td><td>Installable PWA with an offline queue</td><td>No app-store step; gate mode keeps working without internet.</td></tr>
+        <tr><td class="k">Database</td><td>Supabase Postgres + row-level security</td><td>Permissions live in the database, so a screen bug can't leak data.</td></tr>
+        <tr><td class="k">Sign-in</td><td>Supabase Auth: phone OTP + email</td><td>Students and parents already use phone numbers.</td></tr>
+        <tr><td class="k">Files</td><td>Supabase Storage, private buckets, signed URLs</td><td>Complaint photos, receipts and visitor photos with expiry.</td></tr>
+        <tr><td class="k">Live updates</td><td>Supabase Realtime</td><td>Status changes appear without refreshing.</td></tr>
+        <tr><td class="k">Background work</td><td>Edge Functions + pg_cron + jobs table</td><td>Retries, timers and AI calls off the request path.</td></tr>
+        <tr><td class="k">Payments</td><td>Razorpay (UPI, cards, refunds)</td><td>Strong UPI coverage, signed webhooks, refunds API, test mode.</td></tr>
+        <tr><td class="k">Messages</td><td>MSG91 SMS, optional WhatsApp Business, Resend email, Web Push</td><td>Parents get links by SMS; push is free.</td></tr>
+        <tr><td class="k">AI</td><td>Claude API via <code>@anthropic-ai/sdk</code></td><td>Structured JSON output, image input, prompt caching, Batch API.</td></tr>
+        <tr><td class="k">Validation</td><td>Zod, shared by phone and server</td><td>One schema per form; same error messages on both sides.</td></tr>
+        <tr><td class="k">Tests</td><td>Vitest, Playwright, pgTAP</td><td>pgTAP proves each role sees only its own rows.</td></tr>
+        <tr><td class="k">Monitoring</td><td>Sentry + Supabase logs</td><td>Every error gets a reference code.</td></tr>
+        <tr><td class="k">Hosting</td><td>Vercel + Supabase, Mumbai region</td><td>Data stays in India; low latency for users.</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ============ 12. PHASES ============ -->
+<section id="phases">
+  <div class="sec-head">
+    <div class="eyebrow">12 · Build order</div>
+    <h2>Build order</h2>
+    <p>Each phase ends with something usable. AI arrives after the core works without it, which is also how it must behave when AI is down.</p>
+  </div>
+  <div class="grid-4">
+    <div class="phase">
+      <div class="wk">Phase 0 · Weeks 1–2</div>
+      <h4>Foundation</h4>
+      <ul>
+        <li>Project setup, design tokens, base components</li>
+        <li>Sign-in for 3 roles + gate device mode</li>
+        <li>Hostel setup: blocks, rooms, beds</li>
+        <li>Excel import for rooms and students</li>
+        <li>RLS policies with tests; audit log</li>
+      </ul>
+    </div>
+    <div class="phase">
+      <div class="wk">Phase 1 · Weeks 3–6</div>
+      <h4>Core modules</h4>
+      <ul>
+        <li>Complaints with SLA timers</li>
+        <li>Leave, parent link, QR pass, gate mode</li>
+        <li>Visitors</li>
+        <li>Rooms and allocation</li>
+        <li>Invoices, Razorpay, ledger, receipts</li>
+        <li>Notices, notifications, dashboards</li>
+      </ul>
+    </div>
+    <div class="phase">
+      <div class="wk">Phase 2 · Weeks 7–8</div>
+      <h4>AI layer</h4>
+      <ul>
+        <li>Jobs table, AI worker, <code>ai_suggestions</code></li>
+        <li>Complaint triage and grouping</li>
+        <li>Ask HostelHub, warden brief</li>
+        <li>Mess forecast and digest, roommate reasons, weekly report</li>
+      </ul>
+    </div>
+    <div class="phase">
+      <div class="wk">Phase 3 · Weeks 9–10</div>
+      <h4>Hardening and pilot</h4>
+      <ul>
+        <li>Offline gate sync; Hindi</li>
+        <li>Accessibility pass; load test at 1,000 students</li>
+        <li>Consent screens and retention jobs</li>
+        <li>Two-week pilot with one block, then fixes</li>
+      </ul>
+    </div>
+  </div>
+  <p class="note">Weeks assume one full-time developer working with me. They're estimates to plan around, not commitments.</p>
+</section>
+
+<!-- ============ 13. PRIVACY ============ -->
+<section id="privacy">
+  <div class="sec-head">
+    <div class="eyebrow">13 · Privacy and security</div>
+    <h2>Privacy and security</h2>
+    <p>HostelHub holds data about students (some under 18), parents and visitors, so India's Digital Personal Data Protection Act and the 2025 Rules apply <a href="#s27">[27]</a><a href="#s28">[28]</a>.</p>
+  </div>
+  <div class="grid-2">
+    <div class="panel">
+      <h4>Security</h4>
+      <ul class="small">
+        <li>Row-level security on every table, denying access by default. Students see their own rows, wardens their blocks, managers their hostel.</li>
+        <li>The database service key lives only in server functions, never in the browser.</li>
+        <li>Parent links: 32-byte random token stored as a hash, single use, 12-hour expiry, showing only dates and destination.</li>
+        <li>Gate passes are signed with a private key; the gate device checks them offline with the public key.</li>
+        <li>Rate limits on OTP, sign-in and AI endpoints; daily backups with point-in-time recovery.</li>
+        <li>Every approval, override, money change and role change goes to the audit log with before and after values.</li>
+      </ul>
+    </div>
+    <div class="panel">
+      <h4>Privacy</h4>
+      <ul class="small">
+        <li>A clear notice at sign-up saying what is collected and why.</li>
+        <li>Verifiable parent consent for students under 18.</li>
+        <li>Collect the minimum: visitor ID type and last 4 digits only, never a full Aadhaar number.</li>
+        <li>Proposed retention: visitor photos 30 days, gate events 1 year, complaints 3 years. To be confirmed with the college.</li>
+        <li>Students can download or request deletion of their data; a written plan covers breach notification.</li>
+        <li>The Rules give educational institutions a partial exemption for safety and academic purposes. Its exact scope should be checked with the college's legal team.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 14. DECISIONS ============ -->
+<section id="decisions">
+  <div class="sec-head">
+    <div class="eyebrow">14 · Before we build</div>
+    <h2>Decisions I need from you</h2>
+    <p>The plan already assumes an answer to each; tell me where it's wrong.</p>
+  </div>
+  <ol class="decisions prose">
+    <li><b>Who runs the gate?</b> Assumed: security guards on a gate device set up by the warden.</li>
+    <li><b>One hostel or many?</b> Assumed: many hostels in one system from day one, since it costs little now and a lot later.</li>
+    <li><b>Real payments or test mode?</b> Assumed: Razorpay test mode until a college signs up.</li>
+    <li><b>When is parent consent needed?</b> Assumed: always for under-18s; a hostel setting for adults.</li>
+    <li><b>Mess rebate rule?</b> Assumed: at least 3 continuous days away, calculated from gate scans.</li>
+    <li><b>Hindi in the first release?</b> Assumed: Phase 3, with the font already in place.</li>
+    <li><b>Web app or Play Store app?</b> Assumed: an installable web app first; a store app later if colleges ask.</li>
+  </ol>
+</section>
+
+<!-- ============ 15. SOURCES ============ -->
+<section id="sources">
+  <div class="sec-head">
+    <div class="eyebrow">15 · Sources</div>
+    <h2>Sources</h2>
+  </div>
+  <ol class="sources">
+    <li id="s1">Entrepreneur India, "5 Ways Technology Can Help In Managing Hostels Better". <a href="https://www.entrepreneur.com/en-in/technology/forget-about-the-old-school-methods-here-are-the-new-ways/329924">entrepreneur.com</a></li>
+    <li id="s2">"Hostel Management and Logistics", IJISRT, 2023. <a href="https://doi.org/10.5281/zenodo.8321516">doi.org/10.5281/zenodo.8321516</a></li>
+    <li id="s3">Teachmint glossary, gate pass and in-out registers. <a href="https://teachmint.com/glossary/?p=6612">teachmint.com</a></li>
+    <li id="s4">"eHostel Hub: A Smart Hostel Management System", IJRASET. <a href="https://www.ijraset.com/best-journal/ehostel-hub-a-smart-hostel-management-system">ijraset.com</a></li>
+    <li id="s5">"Android App for Hostel Outpass Form". <a href="https://www.slideshare.net/slideshow/android-app-for-hostel-outpass-form/85544363">slideshare.net</a></li>
+    <li id="s6">M. Kumarasamy College of Engineering, AQAR 4.3.1, leave process. <a href="https://mkce.ac.in/aqar/4.3.1-9.pdf">mkce.ac.in</a></li>
+    <li id="s7">The Star, "Beyond more hostels", 15 Nov 2026. <a href="https://www.thestar.com.my/news/education/2026/11/15/beyond-more-hostels">thestar.com.my</a></li>
+    <li id="s8">Deccan Chronicle, "ST Hostel Girls Protest Over Poor Facilities in Raichur". <a href="https://www.deccanchronicle.com/amp/southern-states/karnataka/st-hostel-girls-protest-over-poor-facilities-in-raichur-1977270">deccanchronicle.com</a></li>
+    <li id="s9">Change.org, "Ensure proper hostel amenities and maintenance". <a href="https://www.change.org/p/ensure-proper-hostel-amenities-and-maintenance">change.org</a></li>
+    <li id="s10">Careers360, "Hostel Life: Bad food, dirty toilets, sky-high fees". <a href="https://news.careers360.com/ladies-hostel-life-public-private-university-college-fees-mess-food-dirty-toilet-women-security-higher-ed-student-mental-health">news.careers360.com</a></li>
+    <li id="s11">IIT Madras Office of Hostel, mess rebate rules. <a href="https://ccw.iitm.ac.in/pages/mess-rebate-rules">ccw.iitm.ac.in</a></li>
+    <li id="s12">"Assessing the overall relative satisfaction index of students towards college facilities", IJCMPH. <a href="https://www.ijcmph.com/index.php/ijcmph/article/view/9582">ijcmph.com</a></li>
+    <li id="s13">ZoftwareHub, Fretbox reviews. <a href="https://zoftwarehub.com/en-ae/products/fretbox/reviews">zoftwarehub.com</a></li>
+    <li id="s14">"A Study on the Effectiveness of College ERP Systems in Higher Education Institutions", IRJET. <a href="https://www.irjet.net/archives/V11/i12/IRJET-V11I1265.pdf">irjet.net</a></li>
+    <li id="s15">"User perceptions, motivations and implications on ERP usage: an Indian higher education context". <a href="https://www.slideshare.net/slideshow/user-perceptions-motivations-and-implications-on-erp-usage-an-indian-higher-education-context/14600081">slideshare.net</a></li>
+    <li id="s16">Housing.Cloud, student housing retention report. <a href="https://housing.cloud/student-housing-retention-report">housing.cloud</a></li>
+    <li id="s17">Ujjivan Small Finance Bank, "What Really Happens When a UPI Payment Fails". <a href="https://ujjivansfb.bank.in/banking-blogs/banking-services/upi-payment-failed-refund-process-and-rules">ujjivansfb.bank.in</a></li>
+    <li id="s18">Nilgiris District Administration, WhatsApp number for hostel grievances. <a href="https://nilgiris.nic.in/?p=61163">nilgiris.nic.in</a></li>
+    <li id="s19">"DHMS: A Digital Hostel Management System", arXiv 2507.17759. <a href="https://arxiv.org/html/2507.17759v1">arxiv.org</a></li>
+    <li id="s20">SpaceBasic, outpass approval system. <a href="https://www.spacebasic.com/hostel-management-system/hostel-outpass-system">spacebasic.com</a></li>
+    <li id="s21">SpaceBasic on Capterra. <a href="https://www.capterra.com/p/10025548/SpaceBasic/">capterra.com</a></li>
+    <li id="s22">Fretbox on Capterra. <a href="https://www.capterra.com/p/10004319/Fretbox/">capterra.com</a></li>
+    <li id="s23">RentOk on Capterra India. <a href="https://www.capterra.in/software/1045220/rentok">capterra.in</a></li>
+    <li id="s24">TrackMyPG listing. <a href="https://slashdot.org/software/p/TrackMyPG/">slashdot.org</a></li>
+    <li id="s25">Edumerge, college hostel management. <a href="https://www.edumerge.com/products/college-erp/hostel-management">edumerge.com</a></li>
+    <li id="s26">StarRez AI. <a href="https://www.starrez.com/platform/starrez-ai">starrez.com</a></li>
+    <li id="s27">LiveLaw, "Digital Personal Data Protection Rules 2025 notified". <a href="https://www.livelaw.in/amp/top-stories/digital-personal-data-protection-rules-2025-notified-309928">livelaw.in</a></li>
+    <li id="s28">DSCI, India's framework for processing children's data. <a href="https://www.dsci.in/article/content/indias-framework-processing-childrens-data-and-disability-related-information">dsci.in</a></li>
+    <li id="s29">IIT Kharagpur TSG, "The Taste of the Mess: Mess Survey 2023". <a href="https://tsgblog.iitkgp.ac.in/the-taste-of-the-mess-mess-survey-2023">tsgblog.iitkgp.ac.in</a></li>
+  </ol>
+</section>
+
+</div>
