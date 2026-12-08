@@ -15,7 +15,8 @@
     "build:edge": "node scripts/build-edge.mjs",
     "db:migrate": "tsx scripts/migrate.ts",
     "deploy:supabase": "node scripts/deploy-supabase.mjs",
-    "deploy:vercel": "node scripts/deploy-vercel.mjs"
+    "deploy:vercel": "node scripts/deploy-vercel.mjs",
+    "test:ui": "tsx scripts/ui-test.ts"
   },
   "dependencies": {
     "@fontsource/mukta": "^5.3.1",

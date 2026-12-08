@@ -128,4 +128,5 @@ npm start                                # start step (listens on $PORT)
 | `npm run dev` | Web app + API server |
 | `npm run typecheck` | TypeScript check |
 | `npm run build` | Typecheck and production build to `dist/` |
+| `npm run test:ui` | Browser test in headless Chrome: sign-up, hostel setup, warden invite, student join and every page per role. `UI_BASE=https://hostelhub-sand.vercel.app` tests the live site |
 | `npm run e2e` | End-to-end test against the running API (creates and deletes throwaway accounts and a test hostel) |
