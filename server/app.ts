@@ -91,7 +91,10 @@ app.get("/api/me", async (c) => {
   const entry = await getHostel(hostelId);
   const me = entry?.db.users.find((u) => u.id === auth.id);
   if (!entry || !me) return c.json({ ok: true, user: auth, member: null });
-  return c.json({ ok: true, user: auth, member: { hostelId, role: me.role, hostelName: entry.db.settings.hostelName } });
+  // Include the person's view of the hostel so the app can open without a second request.
+  await maybeTick(hostelId);
+  const fresh = (await getHostel(hostelId))!;
+  return c.json({ ok: true, user: auth, member: { hostelId, role: me.role, hostelName: fresh.db.settings.hostelName }, version: fresh.version, db: stateFor(fresh.db, me, hostelId) });
 });
 
 /* ---------------- Create a hostel ---------------- */

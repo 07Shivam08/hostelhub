@@ -3,7 +3,7 @@ import { create } from "zustand";
 import { supabase } from "./supabase";
 import { api, ApiError } from "./api";
 import { useDb, useSession } from "./store";
-import type { Role } from "./types";
+import type { Db, Role } from "./types";
 
 export interface Member {
   hostelId: string;
@@ -47,10 +47,11 @@ export const useAuth = create<AuthState>()((set, get) => ({
       return;
     }
     try {
-      const r = await api<{ user: Account; member: Member | null }>("/api/me");
+      const r = await api<{ user: Account; member: Member | null; version?: number; db?: Db }>("/api/me");
       useSession.getState().setUser(r.user.id);
       if (r.member) {
         useDb.getState().start(r.user.id);
+        if (r.db && r.version !== undefined) useDb.getState().adopt(r.db, r.version);
         set({ status: "ready", account: r.user, member: r.member });
       } else {
         useDb.getState().stop();

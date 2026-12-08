@@ -15,6 +15,8 @@ export default defineConfig(({ mode }) => {
       __SUPABASE_URL__: JSON.stringify(env.SUPABASE_URL ?? ""),
       __SUPABASE_KEY__: JSON.stringify(env.SUPABASE_PUBLISHABLE_KEY ?? ""),
       // API_BASE=supabase points a build at the Supabase Edge Function; a full URL also works; empty = same address.
+      // Supabase region the API should run in (the database's region). Only used with the Supabase function.
+      __API_REGION__: JSON.stringify(env.API_REGION ?? "ap-northeast-1"),
       __API_BASE__: JSON.stringify(env.API_BASE === "supabase" ? `${env.SUPABASE_URL}/functions/v1/hostelhub` : env.API_BASE ?? ""),
     },
     server: {

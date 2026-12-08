@@ -2,7 +2,7 @@
 // it falls back to the built-in rules and says so via `source`.
 import { rulebook } from "./rulebook";
 import { CATEGORY_LABEL, triageByRules } from "./rules";
-import { api, API_BASE } from "./api";
+import { api, apiUrl } from "./api";
 import type { ComplaintCategory, Habits, Priority, Settings } from "./types";
 
 export type Source = "ai" | "rules";
@@ -16,7 +16,7 @@ export interface ServerInfo {
 let health: Promise<ServerInfo> | null = null;
 
 export function aiStatus(): Promise<ServerInfo> {
-  health ??= fetch(`${API_BASE}/api/health`)
+  health ??= fetch(apiUrl("/api/health"))
     .then((r) => (r.ok ? r.json() : { ai: false }))
     .catch(() => ({ ai: false }));
   return health;
