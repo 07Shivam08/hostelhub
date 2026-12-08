@@ -8,3 +8,6 @@ supabase/.temp
 supabase/functions/hostelhub/bundle.js
 .deploy
 .vercel
+
+.vercel
+.env*

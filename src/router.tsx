@@ -1,3 +1,4 @@
+import { useEffect, useMemo } from "react";
 import { createBrowserRouter, Navigate, Outlet, useParams, useRouteError } from "react-router";
 import { Loader2, WifiOff } from "lucide-react";
 import { AppShell } from "./components/AppShell";
@@ -69,15 +70,49 @@ function JoinLink() {
   return <Navigate to="/" replace />;
 }
 
+/** A page's code failed to download: a new version was deployed, or the dev server rebuilt. */
+export const isChunkError = (err: unknown) => /dynamically imported module|Importing a module script failed|error loading dynamically imported|Failed to fetch module|Unable to preload CSS/i.test(String((err as Error)?.message ?? err));
+
 function RouteError() {
   const err = useRouteError() as Error | undefined;
-  const ref = `ERR-${Math.random().toString(36).slice(2, 6).toUpperCase()}`;
-  console.error(ref, err);
+  const ref = useMemo(() => `ERR-${Math.random().toString(36).slice(2, 6).toUpperCase()}`, []);
+  const chunk = isChunkError(err);
+  useEffect(() => {
+    console.error(ref, err);
+    // Load the new version once instead of showing an error.
+    if (chunk && !sessionStorage.getItem("hostelhub-reloaded")) {
+      sessionStorage.setItem("hostelhub-reloaded", "1");
+      window.location.reload();
+    }
+  }, [chunk, err, ref]);
+  if (chunk && !sessionStorage.getItem("hostelhub-reloaded")) return <Splash text="Loading the latest version…" />;
   return (
     <div className="mx-auto flex min-h-dvh max-w-md flex-col items-center justify-center gap-3 px-6 text-center">
-      <h1 className="text-lg font-semibold">Something went wrong on our side</h1>
-      <p className="text-sm text-muted-foreground">Your data is safe. Reload the page, or share this reference with support: <span className="font-medium text-foreground">{ref}</span></p>
-      <a href="/" className="text-sm font-medium text-primary underline">Back to start</a>
+      <h1 className="text-lg font-semibold">{chunk ? "HostelHub was just updated" : "Something went wrong on our side"}</h1>
+      <p className="text-sm text-muted-foreground">
+        {chunk ? "Reload to get the latest version. Nothing you saved is lost." : "Your data is safe. Reload the page, and if it happens again share this reference with support:"}{" "}
+        {!chunk && <span className="font-medium text-foreground">{ref}</span>}
+      </p>
+      <div className="mt-1 flex gap-2">
+        <button
+          onClick={() => {
+            sessionStorage.removeItem("hostelhub-reloaded");
+            window.location.reload();
+          }}
+          className="h-9 rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground hover:opacity-90"
+        >
+          Reload
+        </button>
+        <a href="/" className="flex h-9 items-center rounded-md border border-border-strong px-4 text-sm font-medium hover:bg-muted">
+          Back to start
+        </a>
+      </div>
+      {err && !chunk && (
+        <details className="mt-3 w-full text-left text-xs text-muted-foreground">
+          <summary className="cursor-pointer">Technical details</summary>
+          <pre className="mt-2 max-h-48 overflow-auto rounded-md bg-muted p-3 whitespace-pre-wrap">{String(err.stack ?? err.message ?? err).slice(0, 2000)}</pre>
+        </details>
+      )}
     </div>
   );
 }
