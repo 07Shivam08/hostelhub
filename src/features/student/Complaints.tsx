@@ -1,4 +1,4 @@
-import { ChevronDown, ImagePlus, Layers, Star, Wrench } from "lucide-react";
+import { Armchair, Bug, CheckCheck, ChevronDown, Droplets, ImagePlus, Layers, ShieldAlert, Sparkles as SparklesIcon, Star, UtensilsCrossed, Wifi, Wrench, Zap, type LucideIcon } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "react-router";
 import { toast } from "sonner";
@@ -7,8 +7,44 @@ import { triageComplaint, type Triage } from "@/lib/ai";
 import { CATEGORY_LABEL } from "@/lib/rules";
 import { cn, fmtDayTime, relTime } from "@/lib/format";
 import type { Complaint, ComplaintCategory, Priority } from "@/lib/types";
-import { AiChip, Alert, Button, Card, Checkbox, Dialog, Empty, Field, Input, PageHeader, Select, TabPanel, Tabs, Textarea, useNow } from "@/components/ui";
+import { AiChip, Alert, Button, Card, Checkbox, Dialog, Field, Input, PageHeader, Select, TabPanel, Tabs, Textarea, useNow } from "@/components/ui";
 import { COMPLAINT_STATUS, ComplaintBadge, PriorityBadge, SlaChip } from "@/components/status";
+import { IconChip, MiniEmpty } from "./kit";
+
+const CATEGORY_ICON: Record<ComplaintCategory, LucideIcon> = {
+  plumbing: Droplets,
+  electrical: Zap,
+  wifi: Wifi,
+  furniture: Armchair,
+  cleaning: SparklesIcon,
+  pest: Bug,
+  security: ShieldAlert,
+  mess: UtensilsCrossed,
+  other: Wrench,
+};
+
+const STAGES = ["Reported", "Assigned", "In progress", "Fixed", "Confirmed"];
+function stageOf(c: Complaint) {
+  if (c.status === "closed") return 4;
+  if (c.status === "resolved") return 3;
+  if (c.status === "in_progress" || c.status === "on_hold") return 2;
+  if (c.status === "assigned" || c.assignedTo) return 1;
+  return 0;
+}
+
+function Progress({ c }: { c: Complaint }) {
+  const at = stageOf(c);
+  return (
+    <ol className="mt-4 grid grid-cols-5 gap-1.5" aria-label={`Progress: ${STAGES[at]}`}>
+      {STAGES.map((label, i) => (
+        <li key={label} className="min-w-0">
+          <span className={cn("block h-1.5 rounded-full transition-colors duration-500", i <= at ? (c.status === "on_hold" && i === at ? "bg-warning" : "bg-primary") : "bg-muted-2")} aria-hidden />
+          <span className={cn("mt-1.5 block truncate text-[11px] font-medium", i === at ? "text-foreground" : "text-faint")}>{label}</span>
+        </li>
+      ))}
+    </ol>
+  );
+}
 
 const OPEN: Complaint["status"][] = ["submitted", "triaged", "assigned", "in_progress", "on_hold", "resolved", "escalated", "merged"];
 
@@ -54,7 +90,7 @@ export function StudentComplaints() {
   if (!student) return null;
 
   return (
-    <>
+    <div className="page-enter flex flex-col">
       <PageHeader
         title="Complaints"
         description="Report a problem in your room or floor. You can see who's on it and when it's due."
@@ -71,9 +107,9 @@ export function StudentComplaints() {
         <TabPanel value="open">
           {openList.length === 0 ? (
             <Card>
-              <Empty icon={<Wrench />} title="No open complaints" action={<Button variant="secondary" onClick={() => setOpen(true)}>Report a problem</Button>}>
+              <MiniEmpty icon={CheckCheck} title="Nothing broken right now" action={<Button variant="secondary" size="sm" onClick={() => setOpen(true)}>Report a problem</Button>}>
                 When something breaks, report it here with a photo. You'll see the deadline and who's fixing it.
-              </Empty>
+              </MiniEmpty>
             </Card>
           ) : (
             <div className="flex flex-col gap-3">{openList.map((c) => <ComplaintCard key={c.id} c={c} />)}</div>
@@ -81,14 +117,16 @@ export function StudentComplaints() {
         </TabPanel>
         <TabPanel value="closed">
           {closedList.length === 0 ? (
-            <Card><Empty title="Nothing closed yet">Fixed and confirmed complaints move here.</Empty></Card>
+            <Card>
+              <MiniEmpty icon={Wrench} title="Nothing closed yet">Fixed and confirmed complaints move here.</MiniEmpty>
+            </Card>
           ) : (
             <div className="flex flex-col gap-3">{closedList.map((c) => <ComplaintCard key={c.id} c={c} />)}</div>
           )}
         </TabPanel>
       </Tabs>
       <NewComplaintDialog open={open} onOpenChange={setOpen} studentId={student.id} />
-    </>
+    </div>
   );
 }
 
@@ -272,18 +310,21 @@ function ComplaintCard({ c }: { c: Complaint }) {
   };
 
   return (
-    <Card className="p-4">
+    <Card className="p-5">
       <div className="flex flex-wrap items-start justify-between gap-3">
-        <div className="min-w-0">
+        <div className="flex min-w-0 gap-3.5">
+          <IconChip icon={CATEGORY_ICON[c.category]} tone={c.priority === "P1" ? "bad" : c.priority === "P2" ? "warn" : "primary"} />
+          <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="text-xs text-muted-foreground tnum">{c.code}</span>
             <h3 className="font-semibold">{c.title}</h3>
             {c.aiSource && <AiChip source={c.aiSource} />}
+            <span className="text-xs text-faint tnum">{c.code}</span>
           </div>
           <p className="mt-0.5 text-[13px] text-muted-foreground">
             {CATEGORY_LABEL[c.category]} · reported {relTime(c.createdAt, now)}
             {assignee ? ` · ${assignee.name} is on it` : isOpen ? " · not assigned yet" : ""}
           </p>
+          </div>
         </div>
         <div className="flex flex-wrap items-center gap-1.5">
           <PriorityBadge p={c.priority} />
@@ -292,24 +333,26 @@ function ComplaintCard({ c }: { c: Complaint }) {
         </div>
       </div>
 
+      {c.status !== "rejected" && <Progress c={c} />}
+
       {incident && (
-        <p className="mt-3 flex items-center gap-2 rounded-md bg-primary-soft px-3 py-2 text-[13px] text-primary">
+        <p className="mt-4 flex items-center gap-2 rounded-xl bg-primary-soft px-3 py-2 text-[13px] text-primary">
           <Layers className="size-4 shrink-0" aria-hidden />
           Grouped with {incident.complaintIds.length - 1} other {incident.complaintIds.length - 1 === 1 ? "report" : "reports"} on your floor: {incident.title}. One fix closes them all.
         </p>
       )}
-      {c.status === "on_hold" && c.holdReason && <p className="mt-3 rounded-md bg-warning-soft px-3 py-2 text-[13px] text-warning">On hold: {c.holdReason}. The deadline clock is paused.</p>}
+      {c.status === "on_hold" && c.holdReason && <p className="mt-3 rounded-xl bg-warning-soft px-4 py-2.5 text-[13px] text-warning">On hold: {c.holdReason}. The deadline clock is paused.</p>}
       {c.aboutWarden && <p className="mt-2 text-xs text-muted-foreground">Sent to the manager only.</p>}
 
       {c.status === "resolved" && (
-        <div className="mt-3 rounded-lg border border-border p-3">
+        <div className="mt-4 rounded-xl border border-success/30 bg-success-soft/50 p-4">
           {!reopening ? (
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
                 <p className="text-sm font-medium">Is it fixed?</p>
                 <div className="mt-1 flex gap-0.5" role="radiogroup" aria-label="Rate the fix">
                   {[1, 2, 3, 4, 5].map((n) => (
-                    <button key={n} type="button" role="radio" aria-checked={rating === n} aria-label={`${n} out of 5`} onClick={() => setRating(n)} className="rounded p-1 hover:bg-muted">
+                    <button key={n} type="button" role="radio" aria-checked={rating === n} aria-label={`${n} out of 5`} onClick={() => setRating(n)} className="rounded-md p-1 transition-transform duration-150 hover:scale-115 active:scale-95 motion-reduce:transform-none">
                       <Star className={cn("size-5", n <= rating ? "fill-warning text-warning" : "text-faint")} aria-hidden />
                     </button>
                   ))}
@@ -336,12 +379,12 @@ function ComplaintCard({ c }: { c: Complaint }) {
       )}
       {c.status === "closed" && c.rating && <p className="mt-2 text-[13px] text-muted-foreground">You rated the fix {c.rating}/5.</p>}
 
-      <button type="button" onClick={() => setExpanded((v) => !v)} aria-expanded={expanded} className="mt-3 inline-flex items-center gap-1 text-[13px] font-medium text-primary">
+      <button type="button" onClick={() => setExpanded((v) => !v)} aria-expanded={expanded} className="mt-4 inline-flex items-center gap-1 border-t border-border pt-3 text-[13px] font-semibold text-primary">
         <ChevronDown className={cn("size-4 transition-transform", expanded && "rotate-180")} aria-hidden />
         {expanded ? "Hide history" : "Show history"}
       </button>
       {expanded && (
-        <div className="mt-2 grid gap-3 sm:grid-cols-[minmax(0,1fr)_auto]">
+        <div className="mt-3 grid animate-[rise_260ms_var(--ease-out)] gap-3 sm:grid-cols-[minmax(0,1fr)_auto]">
           <ol className="flex flex-col gap-2 border-l border-border pl-4">
             {c.events.map((e, i) => (
               <li key={i} className="relative text-[13px]">

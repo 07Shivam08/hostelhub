@@ -1,4 +1,4 @@
-import { ArrowRight, BedDouble, Repeat2, Snowflake, Users } from "lucide-react";
+import { ArrowRight, BedDouble, ClipboardList, ListOrdered, Repeat2, Snowflake, Users } from "lucide-react";
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
 import { useDb } from "@/lib/store";
@@ -6,6 +6,7 @@ import { compatibilityLabel, waitlistOrder } from "@/lib/rules";
 import { cn, duration, fmtDate, money, plural, relTime } from "@/lib/format";
 import { Badge, Button, Card, Dialog, Empty, Field, Input, Meter, PageHeader, Segmented, TabPanel, Tabs, Textarea, useNow } from "@/components/ui";
 import { useWardenScope } from "./Today";
+import { PAGE_CLS, StatTile } from "./bits";
 import type { Bed, Booking, SwapProposal } from "@/lib/types";
 
 type Tab = "requests" | "waitlist" | "swaps" | "occupancy";
@@ -26,10 +27,27 @@ export function WardenRooms() {
     [proposals, scope],
   );
   const pastSwaps = useMemo(() => proposals.filter((p) => p.status === "approved").slice(0, 10), [proposals]);
+  const beds = useDb((s) => s.db.beds);
+  const scopedBeds = beds.filter((b) => scope.inScopeBed(b.id));
+  const occupied = scopedBeds.filter((b) => b.status === "occupied").length;
+  const free = scopedBeds.filter((b) => b.status === "free").length;
+  const readySwaps = openSwaps.filter((x) => x.status === "ready").length;
 
   return (
-    <>
+    <div className={PAGE_CLS}>
       <PageHeader title="Rooms" description="Booking requests, the waitlist, room swaps and who sleeps where." />
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <StatTile icon={<ClipboardList aria-hidden />} tone={pending.length ? "warn" : "primary"} label="Booking requests" value={pending.length} hint={pending.length ? "Oldest first below" : "Nothing to approve"} hintTone={pending.length ? "warn" : undefined} />
+        <StatTile icon={<ListOrdered aria-hidden />} tone="ai" label="On the waitlist" value={queue.length} hint={offers.length ? `${plural(offers.length, "offer")} open` : "No open offers"} />
+        <StatTile icon={<Repeat2 aria-hidden />} label="Swaps ready" value={readySwaps} hint={openSwaps.length > readySwaps ? `${openSwaps.length - readySwaps} still waiting for students` : "Approve when everyone agrees"} />
+        <StatTile
+          icon={<BedDouble aria-hidden />}
+          tone="good"
+          label="Occupied"
+          value={scopedBeds.length ? `${Math.round((occupied / scopedBeds.length) * 100)}%` : "0%"}
+          hint={`${occupied} of ${scopedBeds.length} beds · ${free} free`}
+        />
+      </div>
       <Tabs
         value={tab}
         onValueChange={(v) => setTab(v as Tab)}
@@ -128,7 +146,7 @@ export function WardenRooms() {
           <Occupancy />
         </TabPanel>
       </Tabs>
-    </>
+    </div>
   );
 }
 

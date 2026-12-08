@@ -1,4 +1,4 @@
-import { ArrowDownUp, Banknote, CircleCheck, FileText, RotateCcw, SearchX } from "lucide-react";
+import { ArrowDownUp, Banknote, CircleCheck, Clock, FileText, IndianRupee, PiggyBank, Receipt, RotateCcw, SearchX, Wallet } from "lucide-react";
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
 import { useDb } from "@/lib/store";
@@ -7,6 +7,7 @@ import { fmtDate, fmtDayTime, money, moneyShort, plural, relTime } from "@/lib/f
 import { InvoiceBadge, PaymentBadge } from "@/components/status";
 import { Badge, Button, Card, CardBody, CardHeader, Dialog, Empty, Field, Input, PageHeader, Select, TabPanel, Tabs, Textarea, useNow } from "@/components/ui";
 import type { Invoice, Payment, PaymentStatus } from "@/lib/types";
+import { IconChip, PAGE_CLS, StatTile } from "@/features/warden/bits";
 
 function periodOf(t: number) {
   const d = new Date(t);
@@ -83,17 +84,32 @@ export function ManagerMoney() {
     else toast.error(r.error);
   };
 
-  const kpis = [
-    { label: "Billed this month", value: moneyShort(kpi.billed), sub: money(kpi.billed) },
-    { label: "Collected", value: moneyShort(kpi.collected), sub: kpi.billed ? `${Math.round((kpi.collected / kpi.billed) * 100)}% of billed` : "Nothing billed" },
-    { label: "Outstanding, all months", value: moneyShort(kpi.outstanding), sub: plural(outstanding.length, "bill") },
-    { label: "Credit held for students", value: moneyShort(kpi.credits), sub: plural(credits.length, "student") },
-    { label: "UPI payments to confirm", value: String(kpi.verifying), sub: kpi.verifying ? "Check the UTRs below" : "All confirmed" },
-  ];
+  const collectedPct = kpi.billed ? Math.round((kpi.collected / kpi.billed) * 100) : 0;
 
   return (
-    <div className="flex flex-col gap-5">
+    <div className={PAGE_CLS}>
       <PageHeader title="Money" description="Bills, collections, UPI payments to confirm, and student credit." />
+
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <StatTile
+          icon={<IndianRupee aria-hidden />}
+          tone="good"
+          label="Collected this month"
+          value={moneyShort(kpi.collected)}
+          lead
+          hint={
+            <span className="flex flex-col gap-2">
+              <span className="block h-1.5 overflow-hidden rounded-full bg-muted-2">
+                <span className="block h-full rounded-full bg-success transition-[width] duration-700" style={{ width: `${collectedPct}%` }} />
+              </span>
+              <span className="tnum">{kpi.billed ? `${collectedPct}% of ${moneyShort(kpi.billed)} billed` : "Nothing billed yet"}</span>
+            </span>
+          }
+        />
+        <StatTile icon={<Receipt aria-hidden />} tone={kpi.outstanding ? "warn" : "primary"} label="Outstanding, all months" value={moneyShort(kpi.outstanding)} hint={plural(outstanding.length, "bill")} />
+        <StatTile icon={<PiggyBank aria-hidden />} tone="ai" label="Credit held for students" value={moneyShort(kpi.credits)} hint={plural(credits.length, "student")} />
+        <StatTile icon={<Clock aria-hidden />} tone={kpi.verifying ? "warn" : "primary"} label="UPI payments to confirm" value={kpi.verifying} hint={kpi.verifying ? "Check the UTRs below" : "All confirmed"} hintTone={kpi.verifying ? "warn" : undefined} />
+      </div>
 
       <Card>
         <CardHeader
@@ -101,32 +117,28 @@ export function ManagerMoney() {
           description="Students paid your UPI ID and entered the 12-digit UTR. Find each UTR in your bank statement or UPI business app, then confirm it. Until you confirm, the student sees the payment as being checked."
         />
         {verifying.length === 0 ? (
-          <Empty icon={<CircleCheck className="size-5" aria-hidden />} title="Nothing to confirm">New UPI payments appear here as soon as a student submits them.</Empty>
+          <div className="mx-5 mt-4 mb-5 flex items-center gap-3 rounded-xl bg-success-soft px-4 py-3.5 text-sm">
+            <CircleCheck className="size-5 shrink-0 text-success" aria-hidden />
+            <span>
+              <span className="font-semibold">Nothing to confirm.</span> <span className="text-secondary-foreground">New UPI payments appear here as soon as a student submits them.</span>
+            </span>
+          </div>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full min-w-[760px] text-sm">
-              <thead>
-                <tr className="border-b border-border text-left text-[13px] text-muted-foreground">
-                  <th scope="col" className="px-4 py-2.5 font-medium">Student</th>
-                  <th scope="col" className="px-3 py-2.5 font-medium">Bill</th>
-                  <th scope="col" className="px-3 py-2.5 font-medium">UTR</th>
-                  <th scope="col" className="px-3 py-2.5 text-right font-medium">Amount</th>
-                  <th scope="col" className="px-3 py-2.5 font-medium">Submitted</th>
-                  <th scope="col" className="px-4 py-2.5"><span className="sr-only">Actions</span></th>
-                </tr>
-              </thead>
-              <tbody>
+          <ul className="mt-4 border-t border-border">
                 {verifying.map((p) => (
-                  <tr key={p.id} className="h-12 border-b border-border last:border-0">
-                    <td className="px-4 font-medium">
-                      {studentName(p.studentId)}
-                      <span className="block text-xs font-normal text-muted-foreground">{roomOf(p.studentId)}</span>
-                    </td>
-                    <td className="px-3 text-muted-foreground">{invoices.find((i) => i.id === p.invoiceId)?.number ?? "–"}</td>
-                    <td className="px-3 font-medium tracking-wide tnum">{p.gatewayRef}</td>
-                    <td className="px-3 text-right font-medium tnum">{money(p.amount)}</td>
-                    <td className="px-3 text-muted-foreground" title={fmtDayTime(p.createdAt)}>{relTime(p.createdAt, now)}</td>
-                    <td className="px-4">
+                  <li key={p.id} className="flex flex-wrap items-center gap-4 border-b border-border px-5 py-4 transition-colors last:border-0 hover:bg-muted/40">
+                    <IconChip tone="warn">
+                      <Wallet aria-hidden />
+                    </IconChip>
+                    <span className="min-w-0 flex-1">
+                      <span className="block font-semibold">
+                        {studentName(p.studentId)} <span className="font-normal text-muted-foreground">· {roomOf(p.studentId)}</span>
+                      </span>
+                      <span className="mt-0.5 block text-[13px] text-muted-foreground">
+                        {invoices.find((i) => i.id === p.invoiceId)?.number ?? "–"} · UTR <span className="font-mono font-semibold tracking-wide text-foreground tnum">{p.gatewayRef}</span> · <span title={fmtDayTime(p.createdAt)}>{relTime(p.createdAt, now)}</span>
+                      </span>
+                    </span>
+                    <span className="text-[17px] font-semibold tnum">{money(p.amount)}</span>
                       <span className="flex justify-end gap-2">
                         <Button size="sm" variant="secondary" onClick={() => setRejecting(p)}>
                           <SearchX className="size-4" aria-hidden /> Not found
@@ -142,24 +154,11 @@ export function ManagerMoney() {
                           <CircleCheck className="size-4" aria-hidden /> Confirm
                         </Button>
                       </span>
-                    </td>
-                  </tr>
+                  </li>
                 ))}
-              </tbody>
-            </table>
-          </div>
+          </ul>
         )}
       </Card>
-
-      <div className="grid grid-cols-2 gap-3 md:grid-cols-5">
-        {kpis.map((k, i) => (
-          <Card key={k.label} className={i === 0 ? "col-span-2 p-4 md:col-span-1" : "p-4"}>
-            <p className="text-[13px] font-medium text-muted-foreground">{k.label}</p>
-            <p className="mt-1 text-xl font-semibold tnum">{k.value}</p>
-            <p className="mt-1 text-xs text-muted-foreground tnum">{k.sub}</p>
-          </Card>
-        ))}
-      </div>
 
       <Card>
         <CardHeader title="Generate monthly bills" description="One bill per student with a bed: rent and mess, minus any credit and mess rebates they've earned. Students who already have a bill for that month are skipped." />
@@ -190,7 +189,7 @@ export function ManagerMoney() {
               <div className="overflow-x-auto">
                 <table className="w-full min-w-[760px] text-sm">
                   <thead>
-                    <tr className="border-b border-border text-left text-[13px] text-muted-foreground">
+                    <tr className="border-b border-border bg-muted/50 text-left text-[13px] text-muted-foreground">
                       <th scope="col" className="px-4 py-2.5 font-medium">Student</th>
                       <th scope="col" className="px-3 py-2.5 font-medium">Room</th>
                       <th scope="col" className="px-3 py-2.5 font-medium">Bill</th>
@@ -236,7 +235,7 @@ export function ManagerMoney() {
               <div className="overflow-x-auto">
                 <table className="w-full min-w-[520px] text-sm">
                   <thead>
-                    <tr className="border-b border-border text-left text-[13px] text-muted-foreground">
+                    <tr className="border-b border-border bg-muted/50 text-left text-[13px] text-muted-foreground">
                       <th scope="col" className="px-4 py-2.5 font-medium">Student</th>
                       <th scope="col" className="px-3 py-2.5 font-medium">Room</th>
                       <th scope="col" className="px-3 py-2.5 text-right font-medium">Credit</th>
@@ -292,7 +291,7 @@ export function ManagerMoney() {
               <div className="overflow-x-auto">
                 <table className="w-full min-w-[720px] text-sm">
                   <thead>
-                    <tr className="border-b border-border text-left text-[13px] text-muted-foreground">
+                    <tr className="border-b border-border bg-muted/50 text-left text-[13px] text-muted-foreground">
                       <th scope="col" className="px-4 py-2.5 font-medium" aria-sort={newestFirst ? "descending" : "ascending"}>
                         <button className="inline-flex items-center gap-1 hover:text-foreground" onClick={() => setNewestFirst((v) => !v)}>
                           Date <ArrowDownUp className="size-3.5" aria-hidden />

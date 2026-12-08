@@ -1,13 +1,14 @@
-import { ArrowRight, BedDouble, Building2, Copy, DoorOpen, MessageCircle, Send, UserPlus, UserRoundCheck, Wrench } from "lucide-react";
-import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { ArrowRight, BedDouble, Building2, DoorOpen, Send, Sparkles, UserRoundCheck, Wrench } from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router";
-import { toast } from "sonner";
 import { useCurrentUser, useDb } from "@/lib/store";
 import { api } from "@/lib/api";
 import { isOverdue } from "@/lib/rules";
 import { wardenBrief, type BriefFacts, type Source } from "@/lib/ai";
 import { fmtDayTime, plural, relTime, todayKey } from "@/lib/format";
-import { AiChip, Badge, Button, Card, CardHeader, Empty, PageHeader, useNow } from "@/components/ui";
+import { AiChip, Avatar, Badge, Button, Card, CardHeader, Empty, PageHeader, useNow } from "@/components/ui";
+import { InviteCode } from "@/components/InviteCode";
+import { HeaderLink, StatTile, PAGE_CLS } from "./bits";
 import { PriorityBadge, SlaChip, COMPLAINT_STATUS } from "@/components/status";
 import { LeaveContextChips, LeaveDecisionDialog } from "./Leave";
 import type { LeaveRequest, Room } from "@/lib/types";
@@ -157,8 +158,9 @@ export function WardenToday() {
   const hour = new Date(now).getHours();
   const greeting = hour < 12 ? "Good morning" : hour < 17 ? "Good afternoon" : "Good evening";
 
+  const late = facts.overdueStudents.length;
   return (
-    <>
+    <div className={PAGE_CLS}>
       <PageHeader
         title={`${greeting}, ${scope.user?.name.split(" ")[0] ?? ""}`}
         description={`${scope.scopedBlocks.length ? `${scope.scopedBlocks.map((b) => b.name).join(", ")} · ` : ""}${new Intl.DateTimeFormat("en-IN", { weekday: "long", day: "numeric", month: "long" }).format(now)}`}
@@ -169,8 +171,15 @@ export function WardenToday() {
         }
       />
 
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <StatTile icon={<DoorOpen aria-hidden />} tone={pending.length ? "warn" : "primary"} label="Leave to decide" value={pending.length} to="/warden/leave" hint={facts.emergencyLeaves ? `${facts.emergencyLeaves} emergency` : pending.length ? "Oldest first in Leave" : "All caught up"} hintTone={facts.emergencyLeaves ? "bad" : undefined} lead />
+        <StatTile icon={<Wrench aria-hidden />} tone={facts.slaBreaches ? "bad" : "primary"} label="Open complaints" value={openComplaints.filter((c) => c.status !== "merged").length} to="/warden/complaints" hint={facts.slaBreaches ? `${facts.slaBreaches} past the fix-by time` : "None past deadline"} hintTone={facts.slaBreaches ? "bad" : undefined} />
+        <StatTile icon={<UserRoundCheck aria-hidden />} tone="ai" label="Out now" value={out.length} to="/warden/leave" hint={late ? `${late} late back` : `${visitorsInside} visitors inside`} hintTone={late ? "bad" : undefined} />
+        <StatTile icon={<BedDouble aria-hidden />} tone="good" label="Free beds" value={freeBeds} to="/warden/rooms" hint={facts.pendingBookings ? `${plural(facts.pendingBookings, "booking")} waiting` : "No bookings waiting"} hintTone={facts.pendingBookings ? "warn" : undefined} />
+      </div>
+
       {blockCount === 0 && (
-        <Card className="mb-6">
+        <Card>
           <Empty icon={<Building2 />} title="No rooms set up yet">
             {scope.isWarden ? "The hostel manager adds blocks and rooms in Rooms and pricing. Bookings, complaints and leave start once students have beds." : "Add your blocks and rooms first. Students can book beds once they exist."}
           </Empty>
@@ -185,31 +194,35 @@ export function WardenToday() {
       {studentCount < 5 && blockCount > 0 && <InviteStudentsCard />}
 
       {linksToSend > 0 && (
-        <Link to="/warden/leave" className="mb-6 flex items-center gap-3 rounded-lg border border-warning/50 bg-warning-soft px-4 py-3 text-sm hover:border-warning">
+        <Link to="/warden/leave" className="group flex items-center gap-3 rounded-xl border border-warning/40 bg-warning-soft px-4 py-3.5 text-sm transition-colors hover:border-warning">
           <Send className="size-4 shrink-0 text-warning" aria-hidden />
           <span className="min-w-0 flex-1">
             <span className="font-medium">{plural(linksToSend, "parent link")} to send.</span> <span className="text-foreground/80">Parents can't approve leave until they get the link.</span>
           </span>
-          <ArrowRight className="size-4 shrink-0 text-warning" aria-hidden />
+          <ArrowRight className="size-4 shrink-0 text-warning transition-transform group-hover:translate-x-0.5" aria-hidden />
         </Link>
       )}
 
-      <section aria-labelledby="brief-h" className="mb-6 rounded-lg border border-ai/40 bg-ai-soft p-5">
-        <div className="mb-3 flex items-center gap-2">
-          <h2 id="brief-h" className="text-base font-semibold">Today's brief</h2>
+      <section aria-labelledby="brief-h" className="relative overflow-hidden rounded-xl border border-ai/30 bg-card p-5 shadow-card">
+        <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-ai-soft to-transparent" />
+        <div className="relative mb-3 flex items-center gap-2.5">
+          <span className="flex size-8 items-center justify-center rounded-lg bg-ai text-card">
+            <Sparkles className="size-4" aria-hidden />
+          </span>
+          <h2 id="brief-h" className="text-[15px] font-semibold">Today's brief</h2>
           {brief && <AiChip source={brief.source} />}
         </div>
         {brief ? (
-          <ul className="flex flex-col gap-2 text-[15px]" aria-live="polite">
+          <ul className="relative flex flex-col gap-2.5 text-[14.5px]" aria-live="polite">
             {brief.lines.map((l, i) => (
-              <li key={i} className="flex gap-2.5">
-                <span className="mt-2.5 size-1.5 shrink-0 rounded-full bg-ai" aria-hidden />
+              <li key={i} className="flex gap-3">
+                <span className="mt-[9px] size-1.5 shrink-0 rounded-full bg-ai" aria-hidden />
                 <span>{l}</span>
               </li>
             ))}
           </ul>
         ) : (
-          <div className="flex flex-col gap-2.5" aria-busy="true" aria-label="Loading brief">
+          <div className="relative flex flex-col gap-2.5" aria-busy="true" aria-label="Loading brief">
             {[92, 78, 85, 60].map((w) => (
               <div key={w} className="h-[22px] animate-pulse rounded bg-ai/15" style={{ width: `${w}%` }} />
             ))}
@@ -222,23 +235,21 @@ export function WardenToday() {
           <CardHeader
             title="Needs your decision"
             description={pending.length ? plural(pending.length, "leave request") : undefined}
-            action={
-              <Link to="/warden/leave" className="text-[13px] font-medium text-primary hover:underline">
-                All leave
-              </Link>
-            }
+            action={<HeaderLink to="/warden/leave">All leave</HeaderLink>}
           />
           {pending.length === 0 ? (
             <Empty icon={<DoorOpen />} title="All caught up">No leave requests are waiting for you.</Empty>
           ) : (
-            <ul className="mt-2 divide-y divide-border">
+            <ul className="mt-3 divide-y divide-border border-t border-border">
               {pending.slice(0, 6).map((l) => {
                 const room = scope.roomOfStudent(l.studentId);
                 return (
-                  <li key={l.id} className="flex flex-col gap-2 px-4 py-3">
-                    <div className="flex flex-wrap items-start justify-between gap-2">
-                      <div className="min-w-0">
-                        <p className="font-medium">
+                  <li key={l.id} className="flex flex-col gap-2.5 px-5 py-4">
+                    <div className="flex flex-wrap items-start justify-between gap-3">
+                      <div className="flex min-w-0 items-start gap-3">
+                        <Avatar name={scope.studentName(l.studentId)} className="size-9" />
+                        <div className="min-w-0">
+                        <p className="font-semibold">
                           {scope.studentName(l.studentId)}
                           <span className="font-normal text-muted-foreground"> · {room?.number ?? "No room"}</span>
                           {l.type === "emergency" && <Badge tone="bad" className="ml-2">Emergency</Badge>}
@@ -246,6 +257,7 @@ export function WardenToday() {
                         <p className="text-[13px] text-muted-foreground">
                           {l.destination} · {fmtDayTime(l.from)} → {fmtDayTime(l.to)}
                         </p>
+                        </div>
                       </div>
                       <div className="flex gap-2">
                         <Button size="sm" variant="secondary" onClick={() => setDecision({ leave: l, approve: false })}>
@@ -268,22 +280,18 @@ export function WardenToday() {
           <CardHeader
             title="Complaints by deadline"
             description={openComplaints.length ? `${openComplaints.length} open` : undefined}
-            action={
-              <Link to="/warden/complaints" className="text-[13px] font-medium text-primary hover:underline">
-                Open board
-              </Link>
-            }
+            action={<HeaderLink to="/warden/complaints">Open board</HeaderLink>}
           />
           {openComplaints.length === 0 ? (
             <Empty icon={<Wrench />} title="No open complaints">New complaints will appear here, most urgent first.</Empty>
           ) : (
-            <ul className="mt-2 divide-y divide-border">
+            <ul className="mt-3 divide-y divide-border border-t border-border">
               {openComplaints
                 .filter((c) => c.status !== "merged")
                 .slice(0, 7)
                 .map((c) => (
                   <li key={c.id}>
-                    <Link to="/warden/complaints" className="flex items-center gap-3 px-4 py-2.5 hover:bg-muted">
+                    <Link to="/warden/complaints" className="flex items-center gap-3 px-5 py-3 transition-colors hover:bg-muted/60">
                       <span className="min-w-0 flex-1">
                         <span className="block truncate text-sm font-medium" title={c.title}>{c.title}</span>
                         <span className="block text-xs text-muted-foreground">
@@ -302,29 +310,9 @@ export function WardenToday() {
         </Card>
       </div>
 
-      <div className="mt-6 grid gap-4 sm:grid-cols-3">
-        <CountCard icon={<DoorOpen className="size-4" aria-hidden />} label="Students out now" value={out.length} to="/warden/leave" hint={facts.overdueStudents.length ? `${facts.overdueStudents.length} late` : "None late"} bad={facts.overdueStudents.length > 0} />
-        <CountCard icon={<UserRoundCheck className="size-4" aria-hidden />} label="Visitors inside" value={visitorsInside} to="/warden/gate" hint={`${facts.expectedVisitors} expected today`} />
-        <CountCard icon={<BedDouble className="size-4" aria-hidden />} label="Free beds" value={freeBeds} to="/warden/rooms" hint={`${facts.pendingBookings} bookings waiting`} />
-      </div>
-
       {decision && <LeaveDecisionDialog leave={decision.leave} approve={decision.approve} onClose={() => setDecision(null)} />}
       <p className="sr-only">Updated {relTime(now)}</p>
-    </>
-  );
-}
-
-function CountCard({ icon, label, value, hint, to, bad }: { icon: ReactNode; label: string; value: number; hint: string; to: string; bad?: boolean }) {
-  return (
-    <Link to={to} className="group rounded-lg border border-border bg-card p-4 hover:border-border-strong">
-      <span className="flex items-center gap-2 text-[13px] font-medium text-muted-foreground">
-        {icon}
-        {label}
-        <ArrowRight className="ml-auto size-4 text-faint group-hover:text-primary" aria-hidden />
-      </span>
-      <span className="mt-1 block text-2xl font-semibold tnum">{value.toLocaleString("en-IN")}</span>
-      <span className={bad ? "text-xs font-medium text-danger" : "text-xs text-muted-foreground"}>{hint}</span>
-    </Link>
+    </div>
   );
 }
 
@@ -342,38 +330,15 @@ function InviteStudentsCard() {
     };
   }, []);
   if (!code) return null;
-  const link = `${window.location.origin}/join/${code}`;
-  const msg = `Join ${hostelName} on HostelHub to book your bed, pay fees and apply for leave: ${link} (hostel code ${code})`;
-  const copy = async () => {
-    try {
-      await navigator.clipboard.writeText(link);
-      toast.success("Join link copied");
-    } catch {
-      toast.error("Couldn't copy. Select the link and copy it yourself.");
-    }
-  };
   return (
-    <Card className="mb-6">
-      <div className="flex flex-wrap items-center gap-4 p-4">
-        <span className="flex size-10 shrink-0 items-center justify-center rounded-md bg-primary-soft text-primary">
-          <UserPlus className="size-5" aria-hidden />
-        </span>
-        <div className="min-w-0 flex-1">
-          <p className="text-sm font-semibold">Invite students</p>
-          <p className="text-[13px] text-muted-foreground">
-            They sign up and enter code <span className="font-semibold tracking-[0.15em] text-foreground select-all">{code}</span>, or open{" "}
-            <span className="break-all text-foreground select-all">{link}</span>
-          </p>
-        </div>
-        <div className="flex flex-wrap gap-2">
-          <Button size="sm" variant="secondary" onClick={() => void copy()}>
-            <Copy className="size-4" aria-hidden /> Copy link
-          </Button>
-          <a href={`https://wa.me/?text=${encodeURIComponent(msg)}`} target="_blank" rel="noreferrer" className="inline-flex h-8 items-center gap-1.5 rounded-md bg-primary px-3 text-[13px] font-medium text-primary-foreground hover:opacity-90">
-            <MessageCircle className="size-4" aria-hidden /> Share on WhatsApp
-          </a>
+    <section aria-labelledby="invite-h">
+      <div className="mb-3 flex items-end justify-between gap-3">
+        <div>
+          <h2 id="invite-h" className="text-[15px] font-semibold">Invite students</h2>
+          <p className="mt-0.5 text-[13px] text-muted-foreground">Put this on the notice board or send it to your students' group. It's shown here until 5 students have joined.</p>
         </div>
       </div>
-    </Card>
+      <InviteCode code={code} hostelName={hostelName} />
+    </section>
   );
 }

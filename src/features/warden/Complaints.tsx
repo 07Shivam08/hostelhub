@@ -81,7 +81,7 @@ export function ComplaintsBoard() {
   const staffName = (id?: string) => staff.find((s) => s.id === id)?.name;
 
   return (
-    <>
+    <div className="page-enter">
       <PageHeader title="Complaints" description="Sorted by deadline. Reports of the same problem on one floor are grouped into an incident." />
 
       {openIncidents.length > 0 && (
@@ -233,7 +233,7 @@ export function ComplaintsBoard() {
       </Card>
 
       <ComplaintSheet id={openId} onClose={() => setOpenId(null)} now={now} />
-    </>
+    </div>
   );
 }
 

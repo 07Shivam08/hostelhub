@@ -22,11 +22,11 @@ export function AskButton() {
     <>
       <button
         onClick={() => setOpen(true)}
-        className="fixed right-5 z-30 inline-flex h-12 items-center gap-2 rounded-full bg-primary px-4 text-sm font-medium text-primary-foreground shadow-float transition-transform active:scale-[0.97]"
+        className="group fixed right-5 z-30 inline-flex h-12 items-center gap-2 rounded-full bg-gradient-to-br from-primary to-[oklch(0.5_0.18_295)] px-4 text-sm font-semibold text-primary-foreground shadow-float ring-1 ring-white/15 transition-[transform,box-shadow] duration-200 hover:-translate-y-0.5 hover:shadow-lift active:scale-[0.97] motion-reduce:transform-none"
         style={{ bottom: "calc(5rem + env(safe-area-inset-bottom, 0px))" }}
         aria-label="Ask HostelHub"
       >
-        <MessageCircleQuestion className="size-5" aria-hidden />
+        <MessageCircleQuestion className="size-5 transition-transform duration-200 group-hover:rotate-[-8deg]" aria-hidden />
         <span className="hidden sm:inline">Ask HostelHub</span>
       </button>
       <Sheet open={open} onOpenChange={setOpen} title="Ask HostelHub" description="Questions about rules, bills, leave or your requests.">
@@ -103,7 +103,7 @@ function AskPanel() {
             <p className="text-sm text-muted-foreground">Try one of these:</p>
             <div className="mt-3 flex flex-wrap gap-2">
               {SUGGESTIONS.map((s) => (
-                <button key={s} onClick={() => ask(s)} className="rounded-full border border-border-strong bg-card px-3 py-1.5 text-[13px] hover:bg-muted">
+                <button key={s} onClick={() => ask(s)} className="rounded-full border border-border-strong bg-card px-3.5 py-1.5 text-[13px] font-medium transition-[background-color,border-color,transform] duration-150 hover:-translate-y-px hover:border-primary/40 hover:bg-primary-soft hover:text-primary">
                   {s}
                 </button>
               ))}
@@ -113,9 +113,9 @@ function AskPanel() {
           <ul className="flex flex-col gap-4">
             {turns.map((t) => (
               <li key={t.id} className="flex flex-col gap-2">
-                <p className="ml-auto max-w-[85%] rounded-lg bg-primary px-3 py-2 text-sm text-primary-foreground">{t.q}</p>
+                <p className="ml-auto max-w-[85%] animate-[rise_220ms_var(--ease-out)] rounded-2xl rounded-br-md bg-primary px-3.5 py-2 text-sm text-primary-foreground">{t.q}</p>
                 {t.a ? (
-                  <div className="max-w-[92%] rounded-lg border border-border bg-muted px-3 py-2.5">
+                  <div className="max-w-[92%] animate-[rise_260ms_var(--ease-out)] rounded-2xl rounded-bl-md border border-border bg-muted px-3.5 py-3">
                     <div className="mb-1.5">
                       <AiChip source={t.a.source} />
                     </div>
@@ -155,7 +155,7 @@ function AskPanel() {
             onChange={(e) => setText(e.target.value)}
             placeholder="Ask anything about the hostel…"
             maxLength={500}
-            className="h-10 min-w-0 flex-1 rounded-md border border-border-strong bg-card px-3 text-sm placeholder:text-faint focus-visible:border-ring"
+            className="h-10 min-w-0 flex-1 rounded-lg border border-border-strong bg-card px-3 text-sm placeholder:text-faint focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/20 focus-visible:outline-none"
           />
           <Button type="submit" size="lg" className="h-10 px-3" disabled={!text.trim() || busy} aria-label="Send">
             <Send className="size-4" aria-hidden />

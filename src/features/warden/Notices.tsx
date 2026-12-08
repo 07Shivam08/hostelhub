@@ -20,7 +20,7 @@ export function WardenNotices() {
   const audienceLabel = (a: string) => (a === "all" ? "Everyone" : `${blocks.find((b) => b.id === a)?.name ?? "Block"} block`);
 
   return (
-    <>
+    <div className="page-enter">
       <PageHeader
         title="Notices"
         description="Notices appear in students' apps straight away. Urgent ones are highlighted at the top of their home screen."
@@ -54,7 +54,7 @@ export function WardenNotices() {
         )}
       </Card>
       {open && <NoticeDialog onClose={() => setOpen(false)} />}
-    </>
+    </div>
   );
 }
 

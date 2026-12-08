@@ -1,4 +1,4 @@
-import { Save, Sparkles } from "lucide-react";
+import { BedDouble, Building2, DoorOpen, Receipt, Save, Sparkles, Timer, Utensils } from "lucide-react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { toast } from "sonner";
 import { useDb } from "@/lib/store";
@@ -6,6 +6,7 @@ import { aiStatus } from "@/lib/ai";
 import { money } from "@/lib/format";
 import type { Priority, Settings } from "@/lib/types";
 import { Badge, Button, Card, CardBody, CardHeader, Checkbox, Field, Input, Meter, PageHeader, Select } from "@/components/ui";
+import { IconChip, PAGE_CLS, type ChipTone } from "@/features/warden/bits";
 
 const TIMEZONES = [
   { value: "Asia/Kolkata", label: "India (IST, UTC+5:30)" },
@@ -89,11 +90,18 @@ function toDraft(s: Settings): Draft {
   };
 }
 
-function Section({ title, description, children }: { title: string; description?: string; children: ReactNode }) {
+/** Settings section: what it controls on the left, the fields on the right (stacked on phones). */
+function Section({ title, description, icon, tone = "primary", children }: { title: string; description?: string; icon: ReactNode; tone?: ChipTone; children: ReactNode }) {
   return (
-    <Card>
-      <CardHeader title={title} description={description} />
-      <CardBody className="grid gap-4 sm:grid-cols-2">{children}</CardBody>
+    <Card className="grid gap-5 p-5 sm:p-6 lg:grid-cols-[260px_minmax(0,1fr)] lg:gap-8">
+      <div className="flex items-start gap-3 lg:flex-col">
+        <IconChip tone={tone}>{icon}</IconChip>
+        <div className="min-w-0">
+          <h2 className="text-[15px] font-semibold tracking-[-0.01em]">{title}</h2>
+          {description && <p className="mt-1 text-[13px] text-muted-foreground text-pretty">{description}</p>}
+        </div>
+      </div>
+      <div className="grid content-start gap-4 sm:grid-cols-2">{children}</div>
     </Card>
   );
 }
@@ -191,7 +199,7 @@ export function ManagerSettings() {
   const budget = Number(d.aiDailyBudget) || settings.aiDailyBudget;
 
   return (
-    <div className="flex flex-col gap-5 pb-20">
+    <div className={`${PAGE_CLS} pb-20`}>
       <PageHeader
         title="Rules and settings"
         description="These rules drive booking holds, leave approvals, rebates, complaint deadlines and visiting hours across the app. Students see the same values in the help desk."
@@ -205,7 +213,7 @@ export function ManagerSettings() {
         }
       />
 
-      <Section title="Hostel and payments" description="Students pay fees to this UPI ID from any UPI app, then enter the 12-digit UTR. You confirm each payment in Money.">
+      <Section icon={<Building2 aria-hidden />} title="Hostel and payments" description="Online payments go through Razorpay. A UPI ID is optional: students who pay it directly enter the 12-digit UTR, and you confirm it in Money.">
         <Field label="Hostel name" htmlFor="s-name" error={errors.hostelName}>
           <Input id="s-name" value={d.hostelName} onChange={(e) => set("hostelName", e.target.value)} />
         </Field>
@@ -229,7 +237,7 @@ export function ManagerSettings() {
         </Field>
       </Section>
 
-      <Section title="Room booking" description="How long a picked bed is held, and how long a waitlist offer stays open.">
+      <Section icon={<BedDouble aria-hidden />} tone="good" title="Room booking" description="How long a picked bed is held, and how long a waitlist offer stays open.">
         <Field label="Hold a bed while the student confirms (minutes)" htmlFor="s-hold" error={errors.holdMinutes}>
           <Input id="s-hold" type="number" min={2} value={d.holdMinutes} onChange={(e) => set("holdMinutes", e.target.value)} className="tnum" />
         </Field>
@@ -238,7 +246,7 @@ export function ManagerSettings() {
         </Field>
       </Section>
 
-      <Section title="Leave" description="Parent approval is always required for students under 18.">
+      <Section icon={<DoorOpen aria-hidden />} tone="ai" title="Leave" description="Parent approval is always required for students under 18.">
         <div className="sm:col-span-2">
           <Checkbox
             label="Also ask parents of adult students"
@@ -255,7 +263,7 @@ export function ManagerSettings() {
         </Field>
       </Section>
 
-      <Section title="Mess" description="Rebates are calculated from actual gate scans and credited to the next bill.">
+      <Section icon={<Utensils aria-hidden />} tone="warn" title="Mess" description="Rebates are calculated from actual gate scans and credited to the next bill.">
         <Field label="Mess charge per month (₹)" htmlFor="s-mess" error={errors.messMonthly} hint={Number.isFinite(dailyRate) ? `Rebate rate: ${money(dailyRate)} per day away` : undefined}>
           <Input id="s-mess" type="number" min={0} value={d.messMonthly} onChange={(e) => set("messMonthly", e.target.value)} className="tnum" />
         </Field>
@@ -264,7 +272,7 @@ export function ManagerSettings() {
         </Field>
       </Section>
 
-      <Section title="Fees and visitors">
+      <Section icon={<Receipt aria-hidden />} tone="neutral" title="Fees and visitors" description="Late fees on unpaid bills, and when visitors can come in.">
         <Field label="Late fee per day (₹)" htmlFor="s-late" error={errors.lateFeePerDay} hint="Charged only on the unpaid amount.">
           <Input id="s-late" type="number" min={0} value={d.lateFeePerDay} onChange={(e) => set("lateFeePerDay", e.target.value)} className="tnum" />
         </Field>
@@ -278,7 +286,17 @@ export function ManagerSettings() {
       </Section>
 
       <Card>
-        <CardHeader title="Complaint deadlines" description="First response and fix-by times for each priority. Complaints past the fix-by time are escalated to you." />
+        <CardHeader
+          title={
+            <span className="flex items-center gap-3">
+              <IconChip tone="bad">
+                <Timer aria-hidden />
+              </IconChip>
+              Complaint deadlines
+            </span>
+          }
+          description="First response and fix-by times for each priority. Complaints past the fix-by time are escalated to you."
+        />
         <CardBody className="overflow-x-auto">
           <table className="w-full min-w-[560px] text-sm">
             <thead>

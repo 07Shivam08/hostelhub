@@ -1,4 +1,4 @@
-import { ChevronDown, Copy, DoorOpen, MessageCircle, MessageSquareText, Phone } from "lucide-react";
+import { AlarmClock, CalendarClock, ChevronDown, Copy, DoorOpen, MessageCircle, MessageSquareText, Phone, Send } from "lucide-react";
 import { useMemo, useState, type ReactNode } from "react";
 import { toast } from "sonner";
 import { useDb } from "@/lib/store";
@@ -7,6 +7,7 @@ import { cn, duration, fmtDayTime, plural, relTime } from "@/lib/format";
 import { Badge, Button, Card, Dialog, Empty, Field, PageHeader, TabPanel, Tabs, Textarea, useNow } from "@/components/ui";
 import { LeaveBadge, PARENT_STATUS } from "@/components/status";
 import { useWardenScope } from "./Today";
+import { PAGE_CLS, StatTile } from "./bits";
 import type { Invoice, LeaveRequest, Payment, Settings } from "@/lib/types";
 
 /** Context a warden needs to decide in one glance: parent status, dues, return record. */
@@ -157,8 +158,14 @@ export function WardenLeave() {
   const overdueCount = out.filter((l) => isOverdue(l, settings, now)).length;
 
   return (
-    <>
+    <div className={PAGE_CLS}>
       <PageHeader title="Leave" description="Approve requests, see who is out, and spot late returns." />
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <StatTile icon={<DoorOpen aria-hidden />} tone={decide.length ? "warn" : "primary"} label="Waiting for you" value={decide.length} hint={decide.length ? `${bulkable.length} ready for one-tap approval` : "All caught up"} />
+        <StatTile icon={<Send aria-hidden />} tone={toSend.length ? "bad" : "ai"} label="Parent links to send" value={toSend.length} hint={toSend.length ? "Parents can't answer until you send them" : `${waitingParent.length} waiting on a parent`} hintTone={toSend.length ? "bad" : undefined} />
+        <StatTile icon={<AlarmClock aria-hidden />} tone={overdueCount ? "bad" : "good"} label="Out now" value={out.length} hint={overdueCount ? `${overdueCount} late back` : "Nobody late"} hintTone={overdueCount ? "bad" : undefined} />
+        <StatTile icon={<CalendarClock aria-hidden />} label="Approved, not left yet" value={upcoming.length} hint="Their gate pass is ready" />
+      </div>
       <Tabs
         value={tab}
         onValueChange={(v) => setTab(v as Tab)}
@@ -318,7 +325,7 @@ export function WardenLeave() {
       </Tabs>
 
       {decision && <LeaveDecisionDialog leave={decision.leave} approve={decision.approve} onClose={() => setDecision(null)} />}
-    </>
+    </div>
   );
 }
 

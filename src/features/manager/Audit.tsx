@@ -3,8 +3,25 @@ import { useMemo, useState } from "react";
 import { useDb } from "@/lib/store";
 import { fmtDayTime, plural, relTime } from "@/lib/format";
 import { Button, Card, Empty, Field, Input, PageHeader, Select } from "@/components/ui";
+import { PAGE_CLS } from "@/features/warden/bits";
 
 const PAGE = 50;
+
+/** Splits entries into "Today", "Yesterday" and dated groups, keeping their order. */
+function groupByDay<T extends { at: number }>(items: T[]): [string, T[]][] {
+  const key = (t: number) => new Date(t).toDateString();
+  const today = key(Date.now());
+  const yesterday = key(Date.now() - 86_400_000);
+  const out: [string, T[]][] = [];
+  for (const it of items) {
+    const k = key(it.at);
+    const label = k === today ? "Today" : k === yesterday ? "Yesterday" : new Date(it.at).toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short", year: "numeric" });
+    const last = out[out.length - 1];
+    if (last && last[0] === label) last[1].push(it);
+    else out.push([label, [it]]);
+  }
+  return out;
+}
 
 export function ManagerAudit() {
   const audit = useDb((s) => s.db.audit);
@@ -40,7 +57,7 @@ export function ManagerAudit() {
   const pageRows = rows.slice(cur * PAGE, cur * PAGE + PAGE);
 
   return (
-    <div className="flex flex-col gap-5">
+    <div className={PAGE_CLS}>
       <PageHeader title="Audit log" description="Every approval, override, money change and settings change, with who did it and when. Entries can't be edited." />
       <Card>
         <div className="flex flex-wrap items-end gap-3 border-b border-border p-4">
@@ -103,36 +120,27 @@ export function ManagerAudit() {
             {audit.length ? undefined : "Approvals and changes show up here as people use HostelHub."}
           </Empty>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full min-w-[720px] table-fixed text-sm">
-              <colgroup>
-                <col className="w-44" />
-                <col className="w-40" />
-                <col className="w-44" />
-                <col />
-              </colgroup>
-              <thead>
-                <tr className="border-b border-border text-left text-[13px] text-muted-foreground">
-                  <th scope="col" className="px-4 py-2.5 font-medium">When</th>
-                  <th scope="col" className="px-3 py-2.5 font-medium">Who</th>
-                  <th scope="col" className="px-3 py-2.5 font-medium">Action</th>
-                  <th scope="col" className="px-4 py-2.5 font-medium">Detail</th>
-                </tr>
-              </thead>
-              <tbody>
-                {pageRows.map((a) => (
-                  <tr key={a.id} className="border-b border-border align-top last:border-0">
-                    <td className="px-4 py-2.5 tnum" title={fmtDayTime(a.at)}>
-                      <span className="block">{relTime(a.at)}</span>
-                      <span className="block text-xs text-muted-foreground">{fmtDayTime(a.at)}</span>
-                    </td>
-                    <td className="truncate px-3 py-2.5" title={who(a.actor)}>{who(a.actor)}</td>
-                    <td className="px-3 py-2.5 font-medium">{a.action}</td>
-                    <td className="px-4 py-2.5 text-secondary-foreground [overflow-wrap:anywhere]">{a.detail}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+          <div className="px-5 py-4">
+            {groupByDay(pageRows).map(([day, items]) => (
+              <section key={day} className="mb-5 last:mb-0" aria-label={day}>
+                <h3 className="sticky top-16 z-[1] mb-2 inline-flex rounded-full bg-muted px-3 py-1 text-xs font-semibold text-secondary-foreground">{day}</h3>
+                <ol className="relative ml-[15px] border-l border-border">
+                  {items.map((a) => (
+                    <li key={a.id} className="relative pb-4 pl-6 last:pb-1">
+                      <span aria-hidden className="absolute top-1.5 -left-[5px] size-[9px] rounded-full bg-primary ring-4 ring-card" />
+                      <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
+                        <span className="text-sm font-semibold">{a.action}</span>
+                        <span className="text-[13px] text-muted-foreground">by {who(a.actor)}</span>
+                        <time className="ml-auto text-xs text-faint tnum" dateTime={new Date(a.at).toISOString()} title={fmtDayTime(a.at)}>
+                          {relTime(a.at)}
+                        </time>
+                      </div>
+                      <p className="mt-0.5 text-[13px] text-secondary-foreground [overflow-wrap:anywhere]">{a.detail}</p>
+                    </li>
+                  ))}
+                </ol>
+              </section>
+            ))}
           </div>
         )}
 

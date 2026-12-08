@@ -1,4 +1,4 @@
-import { AlertTriangle, ArrowRight, CircleCheck, Circle, Clock, Utensils } from "lucide-react";
+import { ArrowRight, BedDouble, Check, Clock, IndianRupee, Sparkles, Timer, Utensils, Wrench } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router";
 import {
@@ -18,6 +18,7 @@ import { CATEGORY_LABEL, DAY, invoiceState, invoiceTotal } from "@/lib/rules";
 import { insightText, mealDigest, type FaultCluster, type Source, type Theme } from "@/lib/ai";
 import { cn, duration, fmtDate, money, moneyShort, plural, relTime } from "@/lib/format";
 import { AiChip, Badge, Card, CardBody, CardHeader, Empty, PageHeader, useNow } from "@/components/ui";
+import { HeaderLink, StatTile, PAGE_CLS } from "@/features/warden/bits";
 import type { ComplaintCategory, Meal } from "@/lib/types";
 
 const OPEN_DONE = new Set(["closed", "rejected", "merged", "resolved"]);
@@ -70,7 +71,7 @@ export function ManagerOverview() {
     { done: users.some((u) => u.role === "warden"), title: "Invite your wardens", text: "Send each warden a one-time invite. Choose which blocks they look after.", to: "/manager/people", cta: "People" },
     { done: students.length > 0, title: "Share the student join code", text: "Put it on the notice board or in your students' group. They sign up and book a bed.", to: "/manager/people", cta: "Get the code" },
     { done: staff.some((x) => x.active !== false), title: "Add maintenance staff", text: "Electricians, plumbers and cleaners that complaints get assigned to.", to: "/manager/people", cta: "Add staff" },
-    { done: Boolean(upiId), title: "Set your UPI ID for fees", text: "Students pay from any UPI app and you confirm the UTR. Without it, fees are paid at the office.", to: "/manager/settings", cta: "Settings" },
+    { done: Boolean(upiId), title: "Add your UPI ID", text: "Optional. For students who pay you directly by UPI; you confirm each UTR in Money.", to: "/manager/settings", cta: "Settings" },
   ];
   const setupLeft = setup.filter((x) => !x.done).length;
   const brandNew = rooms.length === 0 && students.length === 0;
@@ -226,96 +227,105 @@ export function ManagerOverview() {
 
   const fixDelta = fixTime.cur !== null && fixTime.prev !== null ? fixTime.prev - fixTime.cur : null;
 
+  const doneCount = setup.length - setupLeft;
   const checklist = (
-    <Card>
-      <CardHeader
-        title={brandNew ? `Set up ${hostelName}` : "Finish setting up"}
-        description={`${setup.length - setupLeft} of ${setup.length} done. Numbers and charts fill in as students join and use HostelHub.`}
-      />
-      <CardBody className="pt-2">
-        <ol className="flex flex-col">
-          {setup.map((step) => (
-            <li key={step.title} className="flex flex-wrap items-center gap-3 border-b border-border py-3 last:border-0">
-              {step.done ? <CircleCheck className="size-5 shrink-0 text-success" aria-label="Done" /> : <Circle className="size-5 shrink-0 text-faint" aria-label="Not done" />}
-              <span className="min-w-0 flex-1">
-                <span className={cn("block text-sm font-medium", step.done && "text-muted-foreground line-through")}>{step.title}</span>
-                {!step.done && <span className="block text-[13px] text-muted-foreground">{step.text}</span>}
-              </span>
-              {!step.done && (
-                <Link to={step.to} className="inline-flex items-center gap-1 text-sm font-medium text-primary hover:underline">
-                  {step.cta} <ArrowRight className="size-3.5" aria-hidden />
-                </Link>
-              )}
-            </li>
-          ))}
-        </ol>
-      </CardBody>
+    <Card className="overflow-hidden">
+      <div className="flex flex-wrap items-center gap-5 border-b border-border bg-gradient-to-r from-primary-soft/70 to-transparent px-5 py-5">
+        <div className="relative size-14 shrink-0">
+          <svg viewBox="0 0 36 36" className="size-14 -rotate-90" aria-hidden>
+            <circle cx="18" cy="18" r="15.5" fill="none" stroke="var(--muted-2)" strokeWidth="3.5" />
+            <circle cx="18" cy="18" r="15.5" fill="none" stroke="var(--primary)" strokeWidth="3.5" strokeLinecap="round" strokeDasharray={`${(doneCount / setup.length) * 97.4} 97.4`} className="transition-[stroke-dasharray] duration-700" />
+          </svg>
+          <span className="absolute inset-0 flex items-center justify-center text-[13px] font-bold tnum">
+            {doneCount}/{setup.length}
+          </span>
+        </div>
+        <div className="min-w-0 flex-1">
+          <h2 className="text-[17px] font-semibold tracking-[-0.01em]">{brandNew ? `Set up ${hostelName}` : "Finish setting up"}</h2>
+          <p className="mt-0.5 text-[13px] text-muted-foreground">{setupLeft ? `${plural(setupLeft, "step")} left. Numbers and charts fill in as students join and use HostelHub.` : "All done."}</p>
+        </div>
+      </div>
+      <ol className="flex flex-col">
+        {setup.map((step, i) => (
+          <li key={step.title} className={cn("flex flex-wrap items-center gap-4 border-b border-border px-5 py-4 last:border-0", !step.done && "transition-colors hover:bg-muted/40")}>
+            <span
+              className={cn("flex size-7 shrink-0 items-center justify-center rounded-full text-xs font-bold tnum", step.done ? "bg-success text-card" : "bg-muted text-secondary-foreground ring-1 ring-border-strong")}
+              aria-label={step.done ? "Done" : "Not done"}
+            >
+              {step.done ? <Check className="size-4" strokeWidth={3} aria-hidden /> : i + 1}
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className={cn("block text-sm font-semibold", step.done && "font-medium text-muted-foreground line-through decoration-faint")}>{step.title}</span>
+              {!step.done && <span className="mt-0.5 block text-[13px] text-muted-foreground">{step.text}</span>}
+            </span>
+            {!step.done && (
+              <Link to={step.to} className="group inline-flex h-8 items-center gap-1.5 rounded-lg border border-border-strong bg-card px-3 text-[13px] font-semibold shadow-card transition-colors hover:border-primary/50 hover:text-primary">
+                {step.cta} <ArrowRight className="size-3.5 transition-transform group-hover:translate-x-0.5" aria-hidden />
+              </Link>
+            )}
+          </li>
+        ))}
+      </ol>
     </Card>
   );
 
   if (brandNew)
     return (
-      <div className="flex flex-col gap-5">
+      <div className={PAGE_CLS}>
         <PageHeader title="Overview" description="Occupancy, collections and complaints show here once your hostel is set up." />
         {checklist}
       </div>
     );
 
   return (
-    <div className="flex flex-col gap-5">
+    <div className={PAGE_CLS}>
       <PageHeader title="Overview" description={`Live numbers for ${new Date(now).toLocaleString("en-IN", { month: "long", year: "numeric" })}. Every figure links to the list behind it.`} />
       {setupLeft > 0 && checklist}
 
       {/* KPI row: occupancy leads */}
-      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-[1.3fr_1fr_1fr_1fr]">
-        <Link to="/manager/inventory" className="group rounded-lg border border-border bg-card p-4 transition-colors hover:border-border-strong">
-          <p className="text-[13px] font-medium text-muted-foreground">Occupancy</p>
-          <p className="mt-1 text-[32px] leading-none font-semibold tnum">{occ.pct}%</p>
-          <p className="mt-2 text-[13px] text-muted-foreground tnum">
-            {occ.occupied} of {occ.total} beds · {occ.held} on hold · {occ.blocked} blocked
-          </p>
-          <span className="mt-2 inline-flex items-center gap-1 text-[13px] font-medium text-primary">
-            Rooms <ArrowRight className="size-3.5 transition-transform group-hover:translate-x-0.5" aria-hidden />
-          </span>
-        </Link>
-        <Link to="/manager/money" className="rounded-lg border border-border bg-card p-4 transition-colors hover:border-border-strong">
-          <p className="text-[13px] font-medium text-muted-foreground">Collected this month</p>
-          <p className="mt-1 text-2xl font-semibold tnum">{moneyShort(money_.collected)}</p>
-          <p className="mt-2 text-[13px] text-muted-foreground tnum">
-            {money_.pct}% of {moneyShort(money_.billed)} billed
-          </p>
-        </Link>
-        <Link to="/manager/complaints" className="rounded-lg border border-border bg-card p-4 transition-colors hover:border-border-strong">
-          <p className="text-[13px] font-medium text-muted-foreground">Open complaints</p>
-          <p className="mt-1 text-2xl font-semibold tnum">{open.count}</p>
-          {open.late > 0 ? (
-            <p className="mt-2 inline-flex items-center gap-1 text-[13px] font-medium text-danger tnum">
-              <AlertTriangle className="size-3.5" aria-hidden /> {open.late} past deadline
-            </p>
-          ) : (
-            <p className="mt-2 text-[13px] text-muted-foreground">None past deadline</p>
-          )}
-        </Link>
-        <Link to="/manager/complaints" className="rounded-lg border border-border bg-card p-4 transition-colors hover:border-border-strong">
-          <p className="text-[13px] font-medium text-muted-foreground">Median fix time, 30 days</p>
-          <p className="mt-1 text-2xl font-semibold tnum">{fixTime.cur !== null ? duration(fixTime.cur) : "No fixes"}</p>
-          {fixDelta !== null ? (
-            <p className={cn("mt-2 text-[13px] font-medium tnum", fixDelta >= 0 ? "text-success" : "text-danger")}>
-              {fixDelta >= 0 ? `${duration(fixDelta)} faster` : `${duration(-fixDelta)} slower`} than the 30 days before
-            </p>
-          ) : (
-            <p className="mt-2 text-[13px] text-muted-foreground">No earlier data to compare</p>
-          )}
-        </Link>
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <StatTile
+          icon={<BedDouble aria-hidden />}
+          label="Occupancy"
+          value={`${occ.pct}%`}
+          to="/manager/inventory"
+          lead
+          hint={
+            <span className="flex flex-col gap-2">
+              <span className="block h-1.5 overflow-hidden rounded-full bg-muted-2">
+                <span className="block h-full rounded-full bg-primary transition-[width] duration-700" style={{ width: `${occ.pct}%` }} />
+              </span>
+              <span className="tnum">
+                {occ.occupied} of {occ.total} beds · {occ.held} on hold · {occ.blocked} blocked
+              </span>
+            </span>
+          }
+        />
+        <StatTile icon={<IndianRupee aria-hidden />} tone="good" label="Collected this month" value={moneyShort(money_.collected)} to="/manager/money" hint={`${money_.pct}% of ${moneyShort(money_.billed)} billed`} />
+        <StatTile icon={<Wrench aria-hidden />} tone={open.late ? "bad" : "warn"} label="Open complaints" value={open.count} to="/manager/complaints" hint={open.late ? `${open.late} past deadline` : "None past deadline"} hintTone={open.late ? "bad" : undefined} />
+        <StatTile
+          icon={<Timer aria-hidden />}
+          tone="ai"
+          label="Median fix time, 30 days"
+          value={fixTime.cur !== null ? duration(fixTime.cur) : "No fixes"}
+          to="/manager/complaints"
+          hint={fixDelta !== null ? `${fixDelta >= 0 ? `${duration(fixDelta)} faster` : `${duration(-fixDelta)} slower`} than the 30 days before` : "No earlier data to compare"}
+          hintTone={fixDelta === null ? undefined : fixDelta >= 0 ? "good" : "bad"}
+        />
       </div>
 
       {/* Insight + vacancy */}
       <div className="grid gap-4 lg:grid-cols-[1.6fr_1fr]">
-        <div className="rounded-lg border border-ai/40 bg-ai-soft p-4">
-          <div className="mb-2 flex flex-wrap items-center gap-2">
+        <div className="relative overflow-hidden rounded-xl border border-ai/30 bg-card p-5 shadow-card">
+          <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-ai-soft to-transparent" />
+          <div className="relative mb-3 flex flex-wrap items-center gap-2.5">
+            <span className="flex size-8 items-center justify-center rounded-lg bg-ai text-card">
+              <Sparkles className="size-4" aria-hidden />
+            </span>
+            <h2 className="text-[15px] font-semibold">Repeat fault this month</h2>
             {insight ? <AiChip source={insight.source} /> : <AiChip source="ai" />}
-            <h2 className="text-base font-semibold">Repeat fault this month</h2>
           </div>
+          <div className="relative">
           {!top ? (
             <p className="text-sm text-secondary-foreground">No fixture has 3 or more complaints in the last 30 days.</p>
           ) : (
@@ -336,26 +346,22 @@ export function ManagerOverview() {
               <p className="mt-2 text-xs text-muted-foreground">Counts come from the complaints table; AI only writes the explanation.</p>
             </>
           )}
+          </div>
         </div>
         <Card>
           <CardHeader title="Beds coming free" description="From expected move-out dates" />
           <CardBody className="grid grid-cols-2 gap-3">
-            <div>
-              <p className="text-2xl font-semibold tnum">{vacancy.free}</p>
-              <p className="text-[13px] text-muted-foreground">Free right now</p>
-            </div>
-            <div>
-              <p className="text-2xl font-semibold tnum">{vacancy.waiting}</p>
-              <p className="text-[13px] text-muted-foreground">On the waitlist{vacancy.medical ? `, ${vacancy.medical} medical` : ""}</p>
-            </div>
-            <div>
-              <p className="text-2xl font-semibold tnum">{vacancy.in30}</p>
-              <p className="text-[13px] text-muted-foreground">Within 30 days</p>
-            </div>
-            <div>
-              <p className="text-2xl font-semibold tnum">{vacancy.in60}</p>
-              <p className="text-[13px] text-muted-foreground">Within 60 days</p>
-            </div>
+            {[
+              [vacancy.free, "Free right now"],
+              [vacancy.waiting, `On the waitlist${vacancy.medical ? `, ${vacancy.medical} medical` : ""}`],
+              [vacancy.in30, "Within 30 days"],
+              [vacancy.in60, "Within 60 days"],
+            ].map(([n, label]) => (
+              <div key={String(label)} className="rounded-lg bg-muted/70 px-3.5 py-3">
+                <p className="text-[22px] leading-none font-semibold tnum">{n}</p>
+                <p className="mt-1.5 text-[13px] text-muted-foreground">{label}</p>
+              </div>
+            ))}
             <p className="col-span-2 text-xs text-muted-foreground">Freed beds are offered to matching waitlist students automatically.</p>
           </CardBody>
         </Card>
@@ -470,10 +476,10 @@ export function ManagerOverview() {
         </Card>
 
         <Card>
-          <CardHeader title="UPI payments to confirm" description="Match each UTR with your bank statement in Money" />
+          <CardHeader title="UPI payments to confirm" description="Match each UTR with your bank statement in Money" action={<HeaderLink to="/manager/money">Open money</HeaderLink>} />
           <CardBody>
             {verifying.length === 0 ? (
-              <Empty title="Nothing to confirm">Every submitted payment has been checked.</Empty>
+              <Empty icon={<Check aria-hidden />} title="Nothing to confirm">Every submitted payment has been checked.</Empty>
             ) : (
               <ul className="flex flex-col">
                 {verifying.map((p) => (
@@ -492,10 +498,7 @@ export function ManagerOverview() {
                 ))}
               </ul>
             )}
-            <Link to="/manager/money" className="mt-3 inline-flex items-center gap-1 text-sm font-medium text-primary">
-              {verifying.length ? "Confirm payments" : "Open money"} <ArrowRight className="size-3.5" aria-hidden />
-            </Link>
-            <p className="mt-1 text-xs text-muted-foreground">Updated {fmtDate(now)}</p>
+            <p className="mt-3 text-xs text-muted-foreground">Updated {fmtDate(now)}</p>
           </CardBody>
         </Card>
       </div>

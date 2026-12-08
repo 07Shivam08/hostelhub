@@ -1,4 +1,4 @@
-import { Building2, Check, Copy, CreditCard, Hourglass, Smartphone, Wallet } from "lucide-react";
+import { ArrowDownLeft, ArrowUpRight, Building2, Check, Copy, CreditCard, Hourglass, ReceiptText, Smartphone, Wallet } from "lucide-react";
 import { QRCodeSVG } from "qrcode.react";
 import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
@@ -9,8 +9,9 @@ import type { Db, Invoice } from "@/lib/types";
 import { api } from "@/lib/api";
 import { aiStatus, type ServerInfo } from "@/lib/ai";
 import { payOnline } from "@/lib/razorpay";
-import { Alert, Badge, Button, Card, CardBody, CardHeader, Dialog, Empty, Field, Input, Kv, PageHeader, useNow } from "@/components/ui";
+import { Alert, Badge, Button, Card, CardBody, CardHeader, Dialog, Field, Input, Kv, PageHeader, useNow } from "@/components/ui";
 import { InvoiceBadge, PaymentBadge } from "@/components/status";
+import { IconChip, MiniEmpty } from "./kit";
 
 const periodLabel = (p: string) => {
   const [y, m] = p.split("-").map(Number);
@@ -69,17 +70,27 @@ export function StudentPayments() {
   const canPayUpi = Boolean(settings.upiId);
 
   return (
-    <>
+    <div className="page-enter flex flex-col gap-5">
       <PageHeader title="Payments" description="Rent and mess bills, receipts and your full account history." />
 
-      <div className="grid gap-4 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
+      <div className="grid gap-5 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] lg:items-start">
         {current && st ? (
-          <Card>
-            <CardHeader title={`${periodLabel(current.period)} bill`} description={`${current.number} · due ${fmtDate(current.dueAt)}`} action={<InvoiceBadge status={st.status} />} />
+          <Card className="overflow-hidden">
+            <div className="border-b border-border bg-gradient-to-br from-primary-soft to-transparent px-5 pt-5 pb-4">
+              <div className="flex items-start justify-between gap-3">
+                <div>
+                  <p className="text-[15px] font-semibold">{periodLabel(current.period)} bill</p>
+                  <p className="text-[13px] text-muted-foreground tnum">
+                    {current.number} · due {fmtDate(current.dueAt)}
+                  </p>
+                </div>
+                <InvoiceBadge status={st.status} />
+              </div>
+              <p className="mt-4 text-[13px] font-medium text-muted-foreground">{st.due > 0 ? "Amount due" : "Total"}</p>
+              <p className="text-[40px] leading-tight font-bold tracking-[-0.02em] tnum">{money(st.due > 0 ? st.due : st.total)}</p>
+            </div>
             <CardBody>
-              <p className="text-[13px] text-muted-foreground">{st.due > 0 ? "Amount due" : "Total"}</p>
-              <p className="text-3xl font-semibold tnum">{money(st.due > 0 ? st.due : st.total)}</p>
-              <div className="mt-3 divide-y divide-border border-t border-border">
+              <div className="divide-y divide-border">
                 {current.lines.map((l, i) => <Kv key={i} k={l.label} v={<span className={cn(l.amount < 0 && "text-success")}>{l.amount < 0 ? `−${money(-l.amount)}` : money(l.amount)}</span>} />)}
                 {st.paid > 0 && <Kv k="Paid so far" v={`−${money(st.paid)}`} />}
               </div>
@@ -147,29 +158,39 @@ export function StudentPayments() {
             </CardBody>
           </Card>
         ) : (
-          <Card><Empty icon={<CreditCard />} title="No bills yet">Your first bill appears when your room is confirmed. It's prorated to the day you move in.</Empty></Card>
+          <Card>
+            <MiniEmpty icon={ReceiptText} title="No bills yet">
+              Your first bill appears when your room is confirmed. It's prorated to the day you move in.
+            </MiniEmpty>
+          </Card>
         )}
 
-        <Card>
-          <CardHeader title="Credit" description="Mess rebates and any extra you paid" />
-          <CardBody>
-            <p className="flex items-center gap-2 text-3xl font-semibold tnum"><Wallet className="size-6 text-success" aria-hidden />{money(student.credit)}</p>
+        <Card className="p-5">
+          <div className="flex items-center gap-3">
+            <IconChip icon={Wallet} tone="good" />
+            <div>
+              <p className="text-[15px] font-semibold">Credit</p>
+              <p className="text-[13px] text-muted-foreground">Mess rebates and any extra you paid</p>
+            </div>
+          </div>
+          <div>
+            <p className="mt-5 text-[34px] leading-tight font-bold tracking-[-0.02em] text-success tnum">{money(student.credit)}</p>
             <p className="mt-2 text-[13px] text-muted-foreground">{student.credit > 0 ? "Applied to your next bill automatically. Ask the office if you'd rather have it refunded." : "Rebates from leave and any extra payments collect here and come off your next bill."}</p>
-          </CardBody>
+          </div>
         </Card>
       </div>
 
-      <Card className="mt-4">
+      <Card className="overflow-hidden">
         <CardHeader title="All bills" />
         <div className="overflow-x-auto">
           <table className="mt-3 w-full min-w-[560px] text-sm">
             <thead>
-              <tr className="border-y border-border bg-muted text-left text-xs text-muted-foreground">
-                <th className="px-4 py-2 font-medium">Month</th>
-                <th className="px-4 py-2 font-medium">Bill</th>
-                <th className="px-4 py-2 text-right font-medium">Total</th>
-                <th className="px-4 py-2 text-right font-medium">Paid</th>
-                <th className="px-4 py-2 font-medium">Status</th>
+              <tr className="border-y border-border bg-muted/60 text-left text-xs text-muted-foreground">
+                <th className="px-5 py-2.5 font-medium">Month</th>
+                <th className="px-5 py-2.5 font-medium">Bill</th>
+                <th className="px-5 py-2.5 text-right font-medium">Total</th>
+                <th className="px-5 py-2.5 text-right font-medium">Paid</th>
+                <th className="px-5 py-2.5 font-medium">Status</th>
               </tr>
             </thead>
             <tbody>
@@ -177,12 +198,12 @@ export function StudentPayments() {
               {myInvoices.map((i) => {
                 const s = invoiceState(i, payments, now);
                 return (
-                  <tr key={i.id} className="border-b border-border last:border-0">
-                    <td className="px-4 py-2.5">{periodLabel(i.period)}</td>
-                    <td className="px-4 py-2.5 text-muted-foreground tnum">{i.number}</td>
-                    <td className="px-4 py-2.5 text-right tnum">{money(invoiceTotal(i))}</td>
-                    <td className="px-4 py-2.5 text-right tnum">{money(paidAgainst(i.id, payments))}</td>
-                    <td className="px-4 py-2.5"><InvoiceBadge status={s.status} /></td>
+                  <tr key={i.id} className="border-b border-border transition-colors last:border-0 hover:bg-muted/40">
+                    <td className="px-5 py-3">{periodLabel(i.period)}</td>
+                    <td className="px-5 py-3 text-muted-foreground tnum">{i.number}</td>
+                    <td className="px-5 py-3 text-right tnum">{money(invoiceTotal(i))}</td>
+                    <td className="px-5 py-3 text-right tnum">{money(paidAgainst(i.id, payments))}</td>
+                    <td className="px-5 py-3"><InvoiceBadge status={s.status} /></td>
                   </tr>
                 );
               })}
@@ -191,14 +212,15 @@ export function StudentPayments() {
         </div>
       </Card>
 
-      <div className="mt-4 grid gap-4 lg:grid-cols-2">
-        <Card>
+      <div className="grid gap-5 lg:grid-cols-2">
+        <Card className="overflow-hidden">
           <CardHeader title="Payments" />
           <div className="mt-3 divide-y divide-border border-t border-border">
-            {myPayments.length === 0 && <p className="px-4 py-6 text-center text-sm text-muted-foreground">No payments yet.</p>}
+            {myPayments.length === 0 && <MiniEmpty icon={CreditCard} title="No payments yet">Your receipts show up here as soon as a payment is confirmed.</MiniEmpty>}
             {myPayments.slice(0, 12).map((p) => (
-              <div key={p.id} className="flex flex-wrap items-start justify-between gap-2 px-4 py-3">
-                <div className="min-w-0">
+              <div key={p.id} className="flex items-center gap-3 px-5 py-3.5">
+                <IconChip icon={ArrowUpRight} tone={p.status === "captured" ? "good" : p.status === "failed" ? "bad" : "warn"} size="sm" />
+                <div className="min-w-0 flex-1">
                   <p className="font-medium tnum">{money(p.amount)} <span className="font-normal text-muted-foreground">· {p.method.toUpperCase()}</span></p>
                   <p className="text-xs text-muted-foreground tnum">{fmtDayTime(p.createdAt)} · ref {p.gatewayRef}</p>
                   {p.note && <p className="text-xs text-muted-foreground">{p.note}</p>}
@@ -208,13 +230,14 @@ export function StudentPayments() {
             ))}
           </div>
         </Card>
-        <Card>
+        <Card className="overflow-hidden">
           <CardHeader title="Account history" description="Every charge and credit, oldest entries never change" />
           <div className="mt-3 divide-y divide-border border-t border-border">
-            {myLedger.length === 0 && <p className="px-4 py-6 text-center text-sm text-muted-foreground">Nothing yet.</p>}
+            {myLedger.length === 0 && <MiniEmpty icon={ReceiptText} title="Nothing yet">Bills, payments and rebates are listed here in order.</MiniEmpty>}
             {myLedger.slice(0, 15).map((l) => (
-              <div key={l.id} className="flex items-start justify-between gap-3 px-4 py-2.5 text-sm">
-                <div className="min-w-0">
+              <div key={l.id} className="flex items-center gap-3 px-5 py-3 text-sm">
+                <IconChip icon={l.credit > 0 ? ArrowDownLeft : ReceiptText} tone={l.credit > 0 ? "good" : "neutral"} size="sm" />
+                <div className="min-w-0 flex-1">
                   <p>{l.note}</p>
                   <p className="text-xs text-muted-foreground tnum">{fmtDayTime(l.at)}</p>
                 </div>
@@ -228,7 +251,7 @@ export function StudentPayments() {
       </div>
 
       {payFor && <PayDialog invoice={payFor} onClose={() => setPayFor(null)} />}
-    </>
+    </div>
   );
 }
 

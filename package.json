@@ -20,6 +20,7 @@
     "deploy:function": "node scripts/build-edge.mjs && supabase functions deploy hostelhub --remote=ygrvzkzcbsvxfnlntyjm --no-verify-jwt --use-api"
   },
   "dependencies": {
+    "@fontsource-variable/plus-jakarta-sans": "^5.3.1",
     "@fontsource/mukta": "^5.3.1",
     "@hono/node-server": "^2.1.11",
     "@hookform/resolvers": "^7.0.12",

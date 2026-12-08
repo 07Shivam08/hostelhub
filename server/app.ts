@@ -13,6 +13,7 @@ import { admin, rateLimit, requireUser } from "./auth";
 import { OFFLINE_ACTIONS, canRun, isAction, project } from "./access";
 import { aiCallsToday, aiEnabled, aiProvider, structured, takeAiCall } from "./ai";
 import * as rzp from "./razorpay";
+import { env } from "./env";
 import type { Context } from "hono";
 import type { Db, User } from "../src/lib/types";
 
@@ -68,7 +69,7 @@ const SignUp = z.object({
 });
 
 app.post("/api/auth/signup", async (c) => {
-  rateLimit(`signup:${ip(c)}`, 10, 60 * 60_000);
+  rateLimit(`signup:${ip(c)}`, Number(env("SIGNUP_PER_HOUR") ?? 10), 60 * 60_000);
   const body = SignUp.parse(await c.req.json());
   const { error } = await admin.auth.admin.createUser({
     email: body.email.toLowerCase(),

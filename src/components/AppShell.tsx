@@ -13,6 +13,7 @@ import {
   Megaphone,
   Menu,
   Moon,
+  Monitor,
   CloudOff,
   RefreshCw,
   ScrollText,
@@ -29,6 +30,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { NavLink, Outlet, useLocation, useNavigate } from "react-router";
 import { audienceIds, useCurrentUser, useDb } from "@/lib/store";
 import { useAuth } from "@/lib/auth";
@@ -76,19 +78,49 @@ export function navFor(role: Role, hasBed: boolean): NavItem[] {
   ];
 }
 
+export type ThemeMode = "light" | "dark" | "system";
+
+function applyTheme(mode: ThemeMode, animate: boolean) {
+  const dark = mode === "dark" || (mode === "system" && matchMedia("(prefers-color-scheme: dark)").matches);
+  const html = document.documentElement;
+  if (animate) {
+    html.classList.add("theme-switching");
+    setTimeout(() => html.classList.remove("theme-switching"), 320);
+  }
+  html.classList.toggle("dark", dark);
+  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", dark ? "#15171f" : "#f8f8fb");
+}
+
 export function useTheme() {
-  const [dark, setDark] = useState(() => document.documentElement.classList.contains("dark"));
-  const toggle = () => {
-    const next = !dark;
-    document.documentElement.classList.toggle("dark", next);
+  const [mode, setMode] = useState<ThemeMode>(() => {
     try {
-      localStorage.setItem("hostelhub-theme", next ? "dark" : "light");
+      return (localStorage.getItem("hostelhub-theme") as ThemeMode) || "system";
+    } catch {
+      return "system";
+    }
+  });
+  const [dark, setDark] = useState(() => document.documentElement.classList.contains("dark"));
+  useEffect(() => {
+    if (mode !== "system") return;
+    const mq = matchMedia("(prefers-color-scheme: dark)");
+    const on = () => {
+      applyTheme("system", true);
+      setDark(document.documentElement.classList.contains("dark"));
+    };
+    mq.addEventListener("change", on);
+    return () => mq.removeEventListener("change", on);
+  }, [mode]);
+  const choose = (m: ThemeMode) => {
+    try {
+      localStorage.setItem("hostelhub-theme", m);
     } catch {
       /* storage blocked */
     }
-    setDark(next);
+    applyTheme(m, true);
+    setMode(m);
+    setDark(document.documentElement.classList.contains("dark"));
   };
-  return { dark, toggle };
+  return { mode, dark, choose, toggle: () => choose(dark ? "light" : "dark") };
 }
 
 /** Whether the person's changes are saved: shown at the foot of the sidebar. */
@@ -145,13 +177,14 @@ export function AppShell() {
 
   const sidebar = (
     <nav aria-label="Main" className="flex h-full flex-col gap-1 px-3 py-4">
-      <div className="mb-4 flex items-center gap-2.5 px-2">
-        <img src="/favicon.svg" alt="" className="size-7" />
+      <div className="mb-5 flex items-center gap-3 rounded-xl border border-border bg-background/60 p-2.5">
+        <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-primary to-[oklch(0.58_0.18_295)] text-[15px] font-bold text-primary-foreground shadow-[inset_0_1px_0_oklch(1_0_0/0.2)]">H</span>
         <div className="min-w-0">
-          <p className="text-[15px] leading-tight font-semibold">HostelHub</p>
+          <p className="text-[14px] leading-tight font-semibold tracking-[-0.01em]">HostelHub</p>
           <p className="truncate text-xs text-muted-foreground" title={hostel}>{hostel}</p>
         </div>
       </div>
+      <p className="mb-1 px-2.5 text-[11px] font-semibold tracking-wide text-faint uppercase">Menu</p>
       {items.map((it) => (
         <NavLink
           key={it.to}
@@ -159,13 +192,18 @@ export function AppShell() {
           end={it.end}
           className={({ isActive }) =>
             cn(
-              "flex h-9 items-center gap-2.5 rounded-md px-2.5 text-sm font-medium transition-colors",
-              isActive ? "bg-primary-soft text-primary" : "text-secondary-foreground hover:bg-muted hover:text-foreground",
+              "group relative flex h-10 items-center gap-3 rounded-lg px-2.5 text-sm font-medium transition-colors",
+              isActive ? "bg-primary-soft font-semibold text-primary" : "text-secondary-foreground hover:bg-muted hover:text-foreground",
             )
           }
         >
-          <it.icon className="size-4 shrink-0" aria-hidden />
-          {it.label}
+          {({ isActive }) => (
+            <>
+              {isActive && <motion.span layoutId="nav-active" className="absolute top-2 bottom-2 left-0 w-[3px] rounded-full bg-primary" transition={{ type: "spring", stiffness: 500, damping: 40 }} />}
+              <it.icon className={cn("size-[18px] shrink-0 transition-transform group-hover:scale-105", isActive ? "text-primary" : "text-muted-foreground group-hover:text-foreground")} aria-hidden />
+              {it.label}
+            </>
+          )}
         </NavLink>
       ))}
       <SyncState />
@@ -184,7 +222,7 @@ export function AppShell() {
       )}
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-30 flex h-14 items-center gap-2 border-b border-border bg-background/90 px-4 backdrop-blur lg:px-6">
+        <header className="sticky top-0 z-30 flex h-16 items-center gap-2 border-b border-border bg-background/80 px-4 backdrop-blur-md lg:px-8">
           <button className="rounded-md p-2 text-secondary-foreground hover:bg-muted lg:hidden" aria-label="Open menu" onClick={() => setMobileOpen(true)}>
             <Menu className="size-5" />
           </button>
@@ -202,8 +240,8 @@ export function AppShell() {
             <UserMenu />
           </div>
         </header>
-        <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 lg:px-8">
-          <Outlet />
+        <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-7 lg:px-8">
+          <PageTransition />
         </main>
       </div>
 
@@ -213,12 +251,57 @@ export function AppShell() {
   );
 }
 
-function ThemeButton() {
-  const { dark, toggle } = useTheme();
+/** Each page slides in gently when you move between sections. */
+function PageTransition() {
+  const location = useLocation();
+  const reduce = useReducedMotion();
   return (
-    <button onClick={toggle} className="rounded-md p-2 text-secondary-foreground hover:bg-muted" aria-label={dark ? "Use light theme" : "Use dark theme"}>
-      {dark ? <Sun className="size-[18px]" /> : <Moon className="size-[18px]" />}
-    </button>
+    <AnimatePresence mode="wait" initial={false}>
+      <motion.div
+        key={location.pathname}
+        initial={{ opacity: 0, y: reduce ? 0 : 10 }}
+        animate={{ opacity: 1, y: 0 }}
+        exit={{ opacity: 0, y: reduce ? 0 : -6, transition: { duration: 0.12 } }}
+        transition={{ duration: 0.26, ease: [0.23, 1, 0.32, 1] }}
+      >
+        <Outlet />
+      </motion.div>
+    </AnimatePresence>
+  );
+}
+
+function ThemeButton() {
+  const { mode, dark, choose } = useTheme();
+  const options: { value: ThemeMode; label: string; icon: LucideIcon }[] = [
+    { value: "light", label: "Light", icon: Sun },
+    { value: "dark", label: "Dark", icon: Moon },
+    { value: "system", label: "Match my device", icon: Monitor },
+  ];
+  return (
+    <Dropdown.Root>
+      <Dropdown.Trigger className="relative flex size-9 items-center justify-center overflow-hidden rounded-lg text-secondary-foreground transition-colors hover:bg-muted" aria-label="Theme">
+        <AnimatePresence mode="wait" initial={false}>
+          <motion.span key={dark ? "moon" : "sun"} initial={{ y: 14, opacity: 0, rotate: -40 }} animate={{ y: 0, opacity: 1, rotate: 0 }} exit={{ y: -14, opacity: 0, rotate: 40 }} transition={{ duration: 0.22 }}>
+            {dark ? <Moon className="size-[18px]" /> : <Sun className="size-[18px]" />}
+          </motion.span>
+        </AnimatePresence>
+      </Dropdown.Trigger>
+      <Dropdown.Portal>
+        <Dropdown.Content align="end" sideOffset={8} className="z-50 w-52 rounded-xl border border-border bg-card p-1 shadow-float data-[state=open]:animate-[rise_180ms_var(--ease-out)]">
+          <p className="px-2.5 pt-1.5 pb-1 text-xs font-medium text-muted-foreground">Appearance</p>
+          {options.map((o) => (
+            <Dropdown.Item
+              key={o.value}
+              onSelect={() => choose(o.value)}
+              className={cn("flex h-9 cursor-pointer items-center gap-2.5 rounded-lg px-2.5 text-sm outline-none data-[highlighted]:bg-muted", mode === o.value && "font-semibold text-primary")}
+            >
+              <o.icon className="size-4" aria-hidden /> {o.label}
+              {mode === o.value && <span className="ml-auto size-1.5 rounded-full bg-primary" aria-hidden />}
+            </Dropdown.Item>
+          ))}
+        </Dropdown.Content>
+      </Dropdown.Portal>
+    </Dropdown.Root>
   );
 }
 

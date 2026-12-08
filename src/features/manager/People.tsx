@@ -1,13 +1,15 @@
-import { Check, Copy, KeyRound, MessageCircle, Pencil, RefreshCw, Search, Trash2, UserMinus, UserPlus, Wrench } from "lucide-react";
+import { BedDouble, Check, Copy, KeyRound, Pencil, QrCode, Search, ShieldCheck, Trash2, UserMinus, UserPlus, Users, Wrench } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "react-router";
 import { toast } from "sonner";
 import { api } from "@/lib/api";
 import { useCurrentUser, useDb } from "@/lib/store";
 import { CATEGORY_LABEL, currentBedOf } from "@/lib/rules";
-import { fmtDate, money, plural } from "@/lib/format";
+import { money, plural, relTime } from "@/lib/format";
 import type { Block, ComplaintCategory, User } from "@/lib/types";
 import { Alert, Avatar, Badge, Button, Card, CardBody, CardHeader, Checkbox, Dialog, Empty, Field, Input, PageHeader, Segmented, Select, TabPanel, Tabs } from "@/components/ui";
+import { InviteCode } from "@/components/InviteCode";
+import { IconChip, StatTile, PAGE_CLS } from "@/features/warden/bits";
 
 interface Invite {
   code: string;
@@ -70,10 +72,18 @@ export function ManagerPeople() {
   const team = users.filter((u) => u.role !== "student");
   const activeStaff = staff.filter((s) => s.active !== false);
   const studentUsers = users.filter((u) => u.role === "student").length;
+  const beds = useDb((s) => s.db.beds);
+  const housed = new Set(beds.filter((b) => b.status === "occupied" && b.studentId).map((b) => b.studentId)).size;
 
   return (
-    <div className="flex flex-col gap-5">
+    <div className={PAGE_CLS}>
       <PageHeader title="People" description="Students who joined, your wardens and managers, and the maintenance staff complaints are assigned to." />
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <StatTile icon={<Users aria-hidden />} label="Students joined" value={studentUsers} hint={studentUsers ? `${housed} with a bed` : "Share the join code to start"} />
+        <StatTile icon={<BedDouble aria-hidden />} tone="good" label="Without a bed yet" value={Math.max(0, studentUsers - housed)} hint="They can book from Find a room" />
+        <StatTile icon={<ShieldCheck aria-hidden />} tone="ai" label="Wardens and managers" value={team.length} hint={access.invites.length ? `${plural(access.invites.length, "invite")} pending` : "No invites pending"} />
+        <StatTile icon={<Wrench aria-hidden />} tone="warn" label="Maintenance staff" value={activeStaff.length} hint={activeStaff.length ? "Complaints get assigned to them" : "Add staff to assign complaints"} hintTone={activeStaff.length ? undefined : "warn"} />
+      </div>
       <Tabs
         value={tab}
         onValueChange={setTab}
@@ -121,19 +131,6 @@ function CopyButton({ text, label, size = "sm" }: { text: string; label: string;
     >
       {done ? <Check className="size-4" aria-hidden /> : <Copy className="size-4" aria-hidden />} {done ? "Copied" : label}
     </Button>
-  );
-}
-
-function WhatsAppButton({ message, size = "sm" }: { message: string; size?: "sm" | "md" }) {
-  return (
-    <a
-      href={`https://wa.me/?text=${encodeURIComponent(message)}`}
-      target="_blank"
-      rel="noreferrer"
-      className={`inline-flex shrink-0 items-center justify-center gap-1.5 rounded-md border border-border-strong bg-card font-medium text-foreground transition-colors hover:bg-muted ${size === "sm" ? "h-8 px-3 text-[13px]" : "h-9 px-3.5 text-sm"}`}
-    >
-      <MessageCircle className="size-4" aria-hidden /> Share on WhatsApp
-    </a>
   );
 }
 
@@ -200,7 +197,7 @@ function StudentsTab({ onInvite, studentsCount }: { onInvite: () => void; studen
         <div className="overflow-x-auto">
           <table className="w-full min-w-[900px] text-sm">
             <thead>
-              <tr className="border-b border-border text-left text-[13px] text-muted-foreground">
+              <tr className="border-b border-border bg-muted/50 text-left text-[13px] text-muted-foreground">
                 <th scope="col" className="px-4 py-2.5 font-medium">Student</th>
                 <th scope="col" className="px-3 py-2.5 font-medium">Course</th>
                 <th scope="col" className="px-3 py-2.5 font-medium">Room</th>
@@ -212,7 +209,7 @@ function StudentsTab({ onInvite, studentsCount }: { onInvite: () => void; studen
             </thead>
             <tbody>
               {rows.map(({ s, user, room }) => (
-                <tr key={s.id} className="h-12 border-b border-border last:border-0 hover:bg-muted/50">
+                <tr key={s.id} className="h-14 border-b border-border transition-colors last:border-0 hover:bg-muted/40">
                   <td className="px-4">
                     <span className="flex min-w-0 items-center gap-2.5">
                       <Avatar name={s.name} />
@@ -312,43 +309,37 @@ function JoinCodeTab({ access }: { access: Access }) {
   if (access.error)
     return <Alert tone="bad" title="Couldn't load the join code" action={<Button size="sm" variant="secondary" onClick={() => void access.reload()}>Try again</Button>}>{access.error}</Alert>;
 
-  const message = code ? `Join ${hostelName} on HostelHub to book your bed, pay fees and apply for leave. Open ${joinLink(code)} or enter the code ${code} after signing up.` : "";
-
   return (
-    <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_320px]">
-      <Card>
-        <CardHeader title="Student join code" description="Anyone with this code can join as a student. Share it on the notice board or in your students' group." />
-        <CardBody className="flex flex-col gap-4">
-          {access.loading && !code ? (
-            <div className="h-16 animate-pulse rounded-md bg-muted" aria-label="Loading" />
-          ) : code ? (
-            <>
-              <div className="flex flex-wrap items-center gap-3">
-                <span className="rounded-md border border-border-strong bg-muted px-4 py-2.5 text-2xl font-semibold tracking-[0.25em] tnum" aria-label={`Join code ${code.split("").join(" ")}`}>
-                  {code}
-                </span>
-                <CopyButton text={code} label="Copy code" size="md" />
-              </div>
-              <Field label="Join link" htmlFor="join-link" hint="Opens sign-up with the code filled in.">
-                <div className="flex flex-wrap gap-2">
-                  <Input id="join-link" readOnly value={joinLink(code)} onFocus={(e) => e.target.select()} className="min-w-0 flex-1" />
-                  <CopyButton text={joinLink(code)} label="Copy link" size="md" />
-                </div>
-              </Field>
-              <div className="flex flex-wrap gap-2">
-                <WhatsAppButton message={message} size="md" />
-                <CopyButton text={message} label="Copy message" size="md" />
-              </div>
-            </>
-          ) : null}
-        </CardBody>
-      </Card>
+    <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_300px]">
+      {access.loading && !code ? (
+        <div className="h-[260px] animate-pulse rounded-2xl bg-muted" aria-label="Loading" />
+      ) : code ? (
+        <InviteCode
+          code={code}
+          hostelName={hostelName}
+          hint="Anyone with this code can join as a student, fill in their details and book a bed."
+          onRotate={() => setConfirm(true)}
+        />
+      ) : null}
       <Card className="h-fit">
-        <CardHeader title="Code leaked?" description="Make a new code if it was shared somewhere it shouldn't be. Students who already joined aren't affected." />
+        <CardHeader title="How students join" />
         <CardBody>
-          <Button variant="secondary" onClick={() => setConfirm(true)} disabled={!code}>
-            <RefreshCw className="size-4" aria-hidden /> Make a new code
-          </Button>
+          <ol className="flex flex-col gap-4">
+            {[
+              ["Scan or open the link", "The QR and link open sign-up with the code already filled in."],
+              ["Fill in their profile", "Roll number, parent's number and living habits for roommate matching."],
+              ["Book a bed", "They pick a bed on the floor map. You or a warden approve it."],
+            ].map(([t, d], i) => (
+              <li key={t} className="flex gap-3">
+                <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-primary-soft text-xs font-bold text-primary tnum">{i + 1}</span>
+                <span>
+                  <span className="block text-sm font-semibold">{t}</span>
+                  <span className="mt-0.5 block text-[13px] text-muted-foreground">{d}</span>
+                </span>
+              </li>
+            ))}
+          </ol>
+          <p className="mt-5 border-t border-border pt-4 text-xs text-muted-foreground">Code leaked? Use "New code" on the card. Students who already joined keep their access.</p>
         </CardBody>
       </Card>
 
@@ -411,8 +402,8 @@ function TeamTab({ access }: { access: Access }) {
         <CardBody className="pt-3">
           <ul className="flex flex-col">
             {team.map((u) => (
-              <li key={u.id} className="flex flex-wrap items-center gap-3 border-b border-border py-3 last:border-0">
-                <Avatar name={u.name} />
+              <li key={u.id} className="flex flex-wrap items-center gap-3 border-b border-border py-3.5 last:border-0">
+                <Avatar name={u.name} className="size-10" />
                 <span className="min-w-0 flex-1">
                   <span className="flex flex-wrap items-center gap-2">
                     <span className="font-medium">{u.name}</span>
@@ -449,17 +440,25 @@ function TeamTab({ access }: { access: Access }) {
             <Alert tone="bad" title="Couldn't load invites" action={<Button size="sm" variant="secondary" onClick={() => void access.reload()}>Try again</Button>}>{access.error}</Alert>
           </CardBody>
         ) : access.invites.length === 0 ? (
-          <Empty title={access.loading ? "Loading…" : "No pending invites"}>{access.loading ? undefined : "Invites you send show here until they're used."}</Empty>
+          <Empty icon={<QrCode aria-hidden />} title={access.loading ? "Loading…" : "No pending invites"}>{access.loading ? undefined : "Invites you send show here until they're used."}</Empty>
         ) : (
-          <ul>
+          <ul className="mt-3 border-t border-border">
             {access.invites.map((inv) => (
-              <li key={inv.code} className="flex flex-wrap items-center gap-3 border-t border-border px-4 py-3">
-                <span className="rounded border border-border bg-muted px-2 py-1 text-sm font-semibold tracking-[0.15em] tnum">{inv.code}</span>
-                <span className="min-w-0 flex-1 text-[13px]">
-                  <span className="block font-medium">{inv.title || (inv.role === "manager" ? "Manager" : "Warden")}</span>
-                  <span className="block text-muted-foreground">
-                    {inv.role === "warden" ? `${blocksText(inv.blockIds, blocks)} · ` : ""}Expires {fmtDate(new Date(inv.expiresAt).getTime())}
+              <li key={inv.code} className="flex flex-wrap items-center gap-4 border-b border-border px-5 py-3.5 transition-colors last:border-0 hover:bg-muted/40">
+                <IconChip tone={inv.role === "manager" ? "primary" : "ai"}>
+                  <KeyRound aria-hidden />
+                </IconChip>
+                <span className="min-w-0 flex-1">
+                  <span className="flex flex-wrap items-center gap-2">
+                    <span className="text-sm font-semibold">{inv.title || (inv.role === "manager" ? "Manager" : "Warden")}</span>
+                    <Badge tone={inv.role === "manager" ? "info" : "ai"}>{inv.role === "manager" ? "Manager" : "Warden"}</Badge>
                   </span>
+                  <span className="mt-0.5 block text-[13px] text-muted-foreground">
+                    {inv.role === "warden" ? `${blocksText(inv.blockIds, blocks)} · ` : ""}Expires {relTime(new Date(inv.expiresAt).getTime())}
+                  </span>
+                </span>
+                <span className="hidden rounded-lg border border-border bg-background px-2.5 py-1 font-mono text-[13px] font-semibold tracking-[0.18em] tnum sm:inline" aria-label={`Code ${inv.code}`}>
+                  {inv.code}
                 </span>
                 <span className="flex flex-wrap gap-2">
                   <CopyButton text={joinLink(inv.code)} label="Copy link" />
@@ -546,7 +545,6 @@ function InviteDialog({ open, onOpenChange, blocks, onCreated }: { open: boolean
   };
 
   const who = title.trim() || (role === "manager" ? "a manager" : "a warden");
-  const message = code ? `You're invited to ${hostelName} on HostelHub as ${who}. Open ${joinLink(code)} to create your account. The invite works once and expires in 7 days.` : "";
 
   return (
     <Dialog
@@ -566,21 +564,7 @@ function InviteDialog({ open, onOpenChange, blocks, onCreated }: { open: boolean
       }
     >
       {code ? (
-        <div className="flex flex-col gap-4">
-          <div className="flex flex-wrap items-center gap-3">
-            <span className="rounded-md border border-border-strong bg-muted px-4 py-2.5 text-xl font-semibold tracking-[0.2em] tnum">{code}</span>
-            <CopyButton text={code} label="Copy code" size="md" />
-          </div>
-          <Field label="Invite link" htmlFor="inv-link">
-            <div className="flex flex-wrap gap-2">
-              <Input id="inv-link" readOnly value={joinLink(code)} onFocus={(e) => e.target.select()} className="min-w-0 flex-1" />
-              <CopyButton text={joinLink(code)} label="Copy link" size="md" />
-            </div>
-          </Field>
-          <div className="flex flex-wrap gap-2">
-            <WhatsAppButton message={message} size="md" />
-          </div>
-        </div>
+        <InviteCode code={code} hostelName={hostelName} audience="staff" label={`Invite for ${who}`} hint="Send it to them. Works once, expires in 7 days." compact className="shadow-none" />
       ) : (
         <div className="flex flex-col gap-4">
           <Field label="Role">

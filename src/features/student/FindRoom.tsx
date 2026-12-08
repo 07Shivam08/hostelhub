@@ -36,6 +36,7 @@ import {
   type Tone,
 } from "@/components/ui";
 import { BookingBadge } from "@/components/status";
+import { ScoreRing } from "./kit";
 
 type TypeFilter = "any" | RoomType;
 type Sort = "match" | "number";
@@ -217,7 +218,7 @@ export function FindRoom() {
   const activeCtx = activeBooking ? bedContext({ beds, rooms, blocks }, activeBooking.bedId) : undefined;
 
   return (
-    <div className="flex flex-col gap-5">
+    <div className="page-enter flex flex-col gap-6">
       <PageHeader
         title="Find a room"
         description="Pick the exact bed you want. Match scores compare your habits with the people already in each room, without showing who they are."
@@ -313,7 +314,7 @@ export function FindRoom() {
 
       {/* Block tabs */}
       <div className="flex flex-wrap items-end justify-between gap-3">
-        <div role="tablist" aria-label="Blocks" className="flex flex-wrap gap-2">
+        <div role="tablist" aria-label="Blocks" className="inline-flex flex-wrap gap-1 rounded-xl bg-muted p-1">
           {eligibleBlocks.map((b) => {
             const ids = new Set(rooms.filter((r) => r.blockId === b.id).map((r) => r.id));
             const free = beds.filter((x) => x.status === "free" && ids.has(x.roomId)).length;
@@ -325,11 +326,14 @@ export function FindRoom() {
                 aria-selected={active}
                 onClick={() => setBlockId(b.id)}
                 className={cn(
-                  "flex h-10 items-center gap-2 rounded-md border px-3.5 text-sm font-medium transition-colors",
-                  active ? "border-primary bg-primary-soft text-primary" : "border-border-strong bg-card text-secondary-foreground hover:bg-muted",
+                  "flex h-10 items-center gap-2 rounded-lg px-4 text-sm font-semibold transition-[background-color,color,box-shadow] duration-200",
+                  active ? "bg-card text-foreground shadow-card" : "text-muted-foreground hover:text-foreground",
                 )}
               >
-                {b.name} <span className="text-xs font-normal text-muted-foreground tnum">{plural(free, "free bed")}</span>
+                {b.name}
+                <span className={cn("rounded-full px-2 py-0.5 text-[11px] font-semibold tnum", active ? (free ? "bg-success-soft text-success" : "bg-muted text-muted-foreground") : "bg-background/70 text-muted-foreground")}>
+                  {free} free
+                </span>
               </button>
             );
           })}
@@ -342,7 +346,7 @@ export function FindRoom() {
       </div>
 
       {/* Filters */}
-      <Card className="flex flex-wrap items-end gap-4 p-4">
+      <Card className="flex flex-wrap items-end gap-x-6 gap-y-4 p-5">
         <Field label="Room type">
           <Segmented<TypeFilter>
             label="Room type"
@@ -401,9 +405,13 @@ export function FindRoom() {
           )}
           {floors.map((f) => (
             <section key={f.floor} aria-labelledby={`floor-${f.floor}`}>
-              <h2 id={`floor-${f.floor}`} className="mb-2 text-sm font-semibold text-secondary-foreground">
-                Floor {f.floor}
-              </h2>
+              <div className="mb-3 flex items-center gap-3">
+                <h2 id={`floor-${f.floor}`} className="text-sm font-semibold">
+                  Floor {f.floor}
+                </h2>
+                <span className="text-xs text-muted-foreground tnum">{plural(f.rooms.reduce((n, v) => n + v.free, 0), "free bed")}</span>
+                <span className="h-px flex-1 bg-border" aria-hidden />
+              </div>
               <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
                 {f.rooms.map((v) => (
                   <RoomCard
@@ -461,37 +469,47 @@ export function FindRoom() {
 function RoomCard({ view, me, now, selectedBedId, onSelect }: { view: RoomView; me: string; now: number; selectedBedId: string | null; onSelect: (bedId: string) => void }) {
   const { room, beds, compat, occupants } = view;
   const label = compat ? compatibilityLabel(compat.score) : null;
+  const open = view.free > 0 || beds.some((b) => b.status === "held" && b.studentId === me);
+  const ringTone = compat ? (compatTone(compat.score) === "good" ? "good" : compatTone(compat.score) === "info" ? "info" : "warn") : "info";
   return (
-    <Card className={cn("p-3.5", view.free === 0 && "opacity-80")}>
-      <div className="flex items-start justify-between gap-2">
+    <Card className={cn("flex flex-col p-4 transition-[transform,box-shadow,border-color] duration-200", open ? "hover:-translate-y-0.5 hover:border-border-strong hover:shadow-lift motion-reduce:transform-none" : "bg-muted/40 shadow-none")}>
+      <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <p className="font-semibold tnum">{room.number}</p>
-          <p className="text-xs text-muted-foreground">
+          <p className="text-[17px] font-semibold tracking-[-0.01em] tnum">{room.number}</p>
+          <p className="mt-0.5 flex flex-wrap items-center gap-x-1.5 text-xs text-muted-foreground">
             {TYPE_LABEL[room.type]}
-            {room.ac && " · AC"}
-            {room.attachedBath && " · own bath"}
-            {room.balcony && " · balcony"}
+            {room.ac && (
+              <span className="inline-flex items-center gap-0.5">
+                · <Snowflake className="size-3" aria-hidden /> AC
+              </span>
+            )}
+            {room.attachedBath && <span>· own bath</span>}
+            {room.balcony && <span>· balcony</span>}
           </p>
         </div>
-        <div className="text-right">
-          <p className="text-sm font-semibold tnum">{money(room.rent)}</p>
-          <p className="text-[11px] text-muted-foreground">a month</p>
-        </div>
+        {compat && label ? <ScoreRing score={compat.score} tone={ringTone} /> : null}
       </div>
-      <div className="mt-2.5 flex flex-wrap gap-1.5">
+      <div className="mt-3.5 flex flex-wrap gap-1.5">
         {beds.map((b) => (
           <BedChip key={b.id} bed={b} me={me} now={now} selected={selectedBedId === b.id} onSelect={() => onSelect(b.id)} />
         ))}
       </div>
-      <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
-        {compat && label ? (
-          <Badge tone={compatTone(compat.score)} icon={<Sparkles className="size-3" aria-hidden />}>
-            <span className="tnum">{compat.score}</span>% · {label.label}
-          </Badge>
-        ) : occupants.length === 0 && beds.some((b) => b.status === "free") ? (
-          <Badge tone="neutral">Empty room</Badge>
-        ) : null}
-        {room.ac && <Snowflake className="size-3.5 text-muted-foreground" aria-label="Air conditioned" />}
+      <div className="mt-auto flex items-end justify-between gap-2 pt-3.5">
+        <div className="min-w-0">
+          {compat && label ? (
+            <Badge tone={compatTone(compat.score)} icon={<Sparkles className="size-3" aria-hidden />}>
+              {label.label}
+            </Badge>
+          ) : occupants.length === 0 && beds.some((b) => b.status === "free") ? (
+            <Badge tone="neutral">Empty room</Badge>
+          ) : (
+            <span className="text-xs text-muted-foreground">Full</span>
+          )}
+        </div>
+        <p className="text-right text-[15px] font-semibold tnum">
+          {money(room.rent)}
+          <span className="text-xs font-normal text-muted-foreground"> /mo</span>
+        </p>
       </div>
     </Card>
   );
@@ -499,7 +517,7 @@ function RoomCard({ view, me, now, selectedBedId, onSelect }: { view: RoomView; 
 
 function BedChip({ bed, me, now, selected, onSelect }: { bed: Bed; me: string; now: number; selected: boolean; onSelect: () => void }) {
   const mine = bed.status === "held" && bed.studentId === me;
-  const base = "inline-flex h-8 items-center gap-1.5 rounded-md px-2.5 text-xs font-medium transition-colors";
+  const base = "inline-flex h-9 items-center gap-1.5 rounded-lg px-3 text-xs font-semibold transition-[background-color,border-color,color,transform,box-shadow] duration-150";
   if (bed.status === "free" || mine)
     return (
       <button
@@ -508,8 +526,9 @@ function BedChip({ bed, me, now, selected, onSelect }: { bed: Bed; me: string; n
         aria-label={`Bed ${bed.label}, ${mine ? "held by you" : "free"}`}
         className={cn(
           base,
-          mine ? "bg-primary text-primary-foreground" : "border border-primary text-primary hover:bg-primary-soft",
-          selected && !mine && "bg-primary-soft ring-2 ring-primary/40",
+          "active:scale-[0.96]",
+          mine ? "bg-primary text-primary-foreground shadow-[inset_0_1px_0_oklch(1_0_0/0.16)]" : "border border-primary/35 bg-primary-soft/50 text-primary hover:border-primary hover:bg-primary-soft",
+          selected && !mine && "border-primary bg-primary-soft ring-[3px] ring-primary/20",
         )}
       >
         {mine ? <Check className="size-3.5" aria-hidden /> : <BedDouble className="size-3.5" aria-hidden />}
@@ -530,7 +549,7 @@ function BedChip({ bed, me, now, selected, onSelect }: { bed: Bed; me: string; n
       </span>
     );
   return (
-    <span className={cn(base, "bg-muted-2 text-muted-foreground")}>
+    <span className={cn(base, "bg-muted text-faint")}>
       <User className="size-3.5" aria-hidden /> Bed {bed.label} · taken
     </span>
   );
@@ -565,7 +584,7 @@ function BedPanel(props: {
     <>
       <div className="flex-1 overflow-y-auto px-5 py-4">
         <section>
-          <h3 className="mb-1 text-sm font-semibold">What you'd pay each month</h3>
+          <h3 className="mb-2 text-sm font-semibold">What you'd pay each month</h3>
           <Kv k="Rent" v={money(cost.rent)} />
           <Kv k="Mess" v={money(cost.mess)} />
           {cost.rebate > 0 && (
@@ -583,7 +602,7 @@ function BedPanel(props: {
         </section>
 
         <section className="mt-5">
-          <h3 className="mb-1 text-sm font-semibold">Who you'd live with</h3>
+          <h3 className="mb-2 text-sm font-semibold">Who you'd live with</h3>
           {view && view.occupants.length > 0 && compat ? (
             <>
               <div className="flex items-center gap-2">
@@ -601,7 +620,7 @@ function BedPanel(props: {
               </ul>
               <ul className="mt-3 flex flex-col gap-2">
                 {view.occupants.map((o, i) => (
-                  <li key={o.id} className="rounded-md bg-muted px-3 py-2 text-[13px]">
+                  <li key={o.id} className="rounded-xl border border-border bg-background px-3.5 py-2.5 text-[13px]">
                     <span className="font-medium">Roommate {i + 1}:</span> {habitSummary(o.habits)}
                     {o.habits.note && <span className="block text-muted-foreground">"{o.habits.note}"</span>}
                   </li>
@@ -615,7 +634,7 @@ function BedPanel(props: {
         </section>
 
         <section className="mt-5">
-          <h3 className="mb-1 text-sm font-semibold">Room</h3>
+          <h3 className="mb-2 text-sm font-semibold">Room</h3>
           <Kv k="Type" v={TYPE_LABEL[room.type]} />
           <Kv k="Air conditioning" v={room.ac ? "Yes" : "No"} />
           <Kv k="Bathroom" v={room.attachedBath ? "Attached" : "Shared on floor"} />

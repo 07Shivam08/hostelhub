@@ -1,6 +1,7 @@
 @import "tailwindcss";
+@import "@fontsource-variable/plus-jakarta-sans/wght.css";
+/* Mukta only downloads if Hindi (Devanagari) text appears: it's a fallback in the same stack. */
 @import "@fontsource/mukta/400.css";
-@import "@fontsource/mukta/500.css";
 @import "@fontsource/mukta/600.css";
 
 @custom-variant dark (&:where(.dark, .dark *));
@@ -8,69 +9,73 @@
 /* Design tokens. Every component uses these names; no raw colours in components.
    One family (Mukta, Latin + Devanagari) for all text. Accent = ink blue. AI = teal. */
 :root {
-  --background: oklch(0.975 0.004 265);
+  --background: oklch(0.982 0.004 270);
   --card: oklch(1 0 0);
-  --muted: oklch(0.955 0.006 265);
-  --muted-2: oklch(0.93 0.008 265);
-  --foreground: oklch(0.21 0.03 265);
-  --secondary-foreground: oklch(0.38 0.025 265);
-  --muted-foreground: oklch(0.5 0.02 265);
-  --faint: oklch(0.64 0.015 265);
-  --border: oklch(0.91 0.008 265);
-  --border-strong: oklch(0.83 0.012 265);
-  --ring: oklch(0.43 0.14 265);
-  --primary: oklch(0.43 0.14 265);
+  --muted: oklch(0.963 0.006 270);
+  --muted-2: oklch(0.935 0.008 270);
+  --foreground: oklch(0.2 0.03 270);
+  --secondary-foreground: oklch(0.37 0.025 270);
+  --muted-foreground: oklch(0.52 0.02 270);
+  --faint: oklch(0.66 0.015 270);
+  --border: oklch(0.922 0.007 270);
+  --border-strong: oklch(0.86 0.01 270);
+  --ring: oklch(0.5 0.19 268);
+  --primary: oklch(0.49 0.19 268);
   --primary-foreground: oklch(0.99 0 0);
-  --primary-soft: oklch(0.95 0.025 265);
-  --ai: oklch(0.5 0.09 185);
-  --ai-soft: oklch(0.96 0.025 185);
-  --success: oklch(0.5 0.12 150);
-  --success-soft: oklch(0.96 0.03 150);
-  --warning: oklch(0.55 0.13 65);
-  --warning-soft: oklch(0.965 0.04 80);
-  --danger: oklch(0.54 0.18 28);
-  --danger-soft: oklch(0.96 0.03 28);
-  --chart-1: oklch(0.43 0.14 265);
-  --chart-2: oklch(0.6 0.1 220);
-  --chart-3: oklch(0.72 0.08 200);
-  --shadow-float: 0 8px 24px -8px oklch(0.21 0.03 265 / 0.18), 0 2px 6px -2px oklch(0.21 0.03 265 / 0.1);
+  --primary-soft: oklch(0.955 0.03 268);
+  --ai: oklch(0.52 0.1 185);
+  --ai-soft: oklch(0.962 0.028 185);
+  --success: oklch(0.52 0.13 152);
+  --success-soft: oklch(0.962 0.035 152);
+  --warning: oklch(0.58 0.14 62);
+  --warning-soft: oklch(0.968 0.045 80);
+  --danger: oklch(0.56 0.19 27);
+  --danger-soft: oklch(0.963 0.03 27);
+  --chart-1: oklch(0.49 0.19 268);
+  --chart-2: oklch(0.62 0.12 228);
+  --chart-3: oklch(0.74 0.09 205);
+  --shadow-card: 0 1px 2px oklch(0.2 0.03 270 / 0.04), 0 1px 3px -1px oklch(0.2 0.03 270 / 0.06);
+  --shadow-lift: 0 10px 28px -12px oklch(0.2 0.05 270 / 0.22), 0 2px 6px -2px oklch(0.2 0.03 270 / 0.08);
+  --shadow-float: 0 16px 40px -12px oklch(0.2 0.05 270 / 0.25), 0 4px 10px -4px oklch(0.2 0.03 270 / 0.1);
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
   color-scheme: light;
 }
 
 .dark {
-  --background: oklch(0.17 0.015 265);
-  --card: oklch(0.205 0.018 265);
-  --muted: oklch(0.235 0.02 265);
-  --muted-2: oklch(0.27 0.022 265);
-  --foreground: oklch(0.94 0.01 265);
-  --secondary-foreground: oklch(0.82 0.015 265);
-  --muted-foreground: oklch(0.7 0.02 265);
-  --faint: oklch(0.58 0.02 265);
-  --border: oklch(0.29 0.02 265);
-  --border-strong: oklch(0.37 0.022 265);
-  --ring: oklch(0.74 0.11 265);
-  --primary: oklch(0.74 0.11 265);
-  --primary-foreground: oklch(0.17 0.015 265);
-  --primary-soft: oklch(0.28 0.06 265);
-  --ai: oklch(0.77 0.1 185);
-  --ai-soft: oklch(0.27 0.04 185);
-  --success: oklch(0.75 0.13 150);
-  --success-soft: oklch(0.27 0.045 150);
-  --warning: oklch(0.8 0.12 75);
-  --warning-soft: oklch(0.29 0.045 75);
-  --danger: oklch(0.73 0.14 28);
-  --danger-soft: oklch(0.29 0.05 28);
-  --chart-1: oklch(0.74 0.11 265);
-  --chart-2: oklch(0.68 0.09 220);
-  --chart-3: oklch(0.6 0.07 200);
-  --shadow-float: 0 8px 24px -8px oklch(0 0 0 / 0.5), 0 2px 6px -2px oklch(0 0 0 / 0.4);
+  --background: oklch(0.155 0.014 270);
+  --card: oklch(0.192 0.016 270);
+  --muted: oklch(0.225 0.018 270);
+  --muted-2: oklch(0.26 0.02 270);
+  --foreground: oklch(0.95 0.008 270);
+  --secondary-foreground: oklch(0.84 0.014 270);
+  --muted-foreground: oklch(0.71 0.018 270);
+  --faint: oklch(0.57 0.018 270);
+  --border: oklch(0.27 0.018 270);
+  --border-strong: oklch(0.35 0.02 270);
+  --ring: oklch(0.74 0.14 268);
+  --primary: oklch(0.72 0.15 268);
+  --primary-foreground: oklch(0.15 0.02 270);
+  --primary-soft: oklch(0.27 0.06 268);
+  --ai: oklch(0.78 0.1 185);
+  --ai-soft: oklch(0.26 0.045 185);
+  --success: oklch(0.76 0.14 152);
+  --success-soft: oklch(0.26 0.05 152);
+  --warning: oklch(0.81 0.13 75);
+  --warning-soft: oklch(0.28 0.05 75);
+  --danger: oklch(0.74 0.15 27);
+  --danger-soft: oklch(0.28 0.055 27);
+  --chart-1: oklch(0.72 0.15 268);
+  --chart-2: oklch(0.7 0.1 228);
+  --chart-3: oklch(0.62 0.08 205);
+  --shadow-card: 0 1px 2px oklch(0 0 0 / 0.3);
+  --shadow-lift: 0 12px 32px -12px oklch(0 0 0 / 0.6), 0 2px 6px -2px oklch(0 0 0 / 0.4);
+  --shadow-float: 0 16px 40px -12px oklch(0 0 0 / 0.65), 0 4px 10px -4px oklch(0 0 0 / 0.45);
   color-scheme: dark;
 }
 
 @theme inline {
-  --font-sans: "Mukta", "Noto Sans", "Segoe UI", system-ui, sans-serif;
+  --font-sans: "Plus Jakarta Sans Variable", "Mukta", "Segoe UI", system-ui, sans-serif;
   --color-background: var(--background);
   --color-card: var(--card);
   --color-muted: var(--muted);
@@ -97,10 +102,13 @@
   --color-chart-2: var(--chart-2);
   --color-chart-3: var(--chart-3);
   --shadow-float: var(--shadow-float);
+  --shadow-card: var(--shadow-card);
+  --shadow-lift: var(--shadow-lift);
   --radius-sm: 4px;
   --radius-md: 6px;
-  --radius-lg: 8px;
-  --radius-xl: 12px;
+  --radius-lg: 10px;
+  --radius-xl: 14px;
+  --radius-2xl: 18px;
 }
 
 @layer base {
@@ -113,9 +121,12 @@
     background: var(--background);
     color: var(--foreground);
     font-family: var(--font-sans);
-    font-size: 15px;
-    line-height: 1.5;
+    font-size: 14px;
+    line-height: 1.55;
+    font-feature-settings: "cv11", "ss01";
   }
+  ::selection { background: color-mix(in oklch, var(--primary) 22%, transparent); }
+  * { scrollbar-width: thin; scrollbar-color: var(--border-strong) transparent; }
   h1, h2, h3, h4 { text-wrap: balance; }
   :focus-visible {
     outline: 2px solid var(--ring);
@@ -135,3 +146,16 @@
 @keyframes dialogIn { from { opacity: 0; transform: translate(-50%, -50%) scale(0.96) } to { opacity: 1; transform: translate(-50%, -50%) scale(1) } }
 @keyframes sheetIn { from { transform: translateX(100%) } to { transform: translateX(0) } }
 @keyframes blink { 0%, 100% { opacity: 1 } 50% { opacity: 0 } }
+
+/* Smooth colour change when switching light/dark (class added for a moment by the theme switch). */
+html.theme-switching, html.theme-switching *, html.theme-switching *::before, html.theme-switching *::after {
+  transition: background-color 280ms var(--ease-out), border-color 280ms var(--ease-out), color 280ms var(--ease-out), fill 280ms var(--ease-out) !important;
+}
+
+/* Gentle entrance for cards and list rows inside a freshly opened page. */
+@keyframes rise { from { opacity: 0; transform: translateY(6px) } to { opacity: 1; transform: translateY(0) } }
+.page-enter > * { animation: rise 360ms var(--ease-out) backwards; }
+.page-enter > *:nth-child(2) { animation-delay: 40ms; }
+.page-enter > *:nth-child(3) { animation-delay: 80ms; }
+.page-enter > *:nth-child(4) { animation-delay: 120ms; }
+.page-enter > *:nth-child(n+5) { animation-delay: 160ms; }

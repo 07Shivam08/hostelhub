@@ -7,8 +7,10 @@ import { bedContext, compatibilityLabel, currentBedOf, habitCompatibility } from
 import { habitSummary } from "@/lib/ai";
 import { duration, fmtDate, money, relTime } from "@/lib/format";
 import type { RoomType, SwapWant } from "@/lib/types";
-import { Alert, Badge, Button, Card, CardBody, CardHeader, Dialog, Empty, Field, Input, Kv, PageHeader, Select, useNow } from "@/components/ui";
+import { Alert, Badge, Button, Card, CardBody, CardHeader, Dialog, Field, Input, PageHeader, Select, useNow } from "@/components/ui";
 import { BookingBadge } from "@/components/status";
+import { initials } from "@/lib/format";
+import { Hero, MiniEmpty, ScoreRing, Stat } from "./kit";
 
 const TYPE_LABEL: Record<RoomType, string> = { single: "Single", double: "Double", triple: "Triple" };
 
@@ -78,17 +80,15 @@ export function MyRoom() {
 
   if (!myBed || !ctx?.room) {
     return (
-      <div className="flex flex-col gap-5">
+      <div className="page-enter flex flex-col gap-5">
         <PageHeader title="My room" />
-        <Card>
-          <Empty
-            icon={<BedDouble />}
-            title="You don't have a room yet"
-            action={<Link to="/student/find" className="inline-flex h-9 items-center rounded-md bg-primary px-3.5 text-sm font-medium text-primary-foreground hover:opacity-90">Find a room</Link>}
-          >
-            Pick a specific bed on the floor map, or join the waitlist to get one offered automatically.
-          </Empty>
-        </Card>
+        <Hero>
+          <h2 className="text-[26px] leading-tight font-semibold tracking-[-0.02em]">You don't have a room yet</h2>
+          <p className="mt-2 max-w-[52ch] text-sm opacity-85">Pick a specific bed on the floor map, or join the waitlist to get one offered automatically.</p>
+          <Link to="/student/find" className="mt-6 inline-flex h-11 items-center gap-2 rounded-lg bg-white px-5 text-sm font-semibold text-[oklch(0.3_0.12_270)] shadow-card transition-transform duration-150 hover:-translate-y-0.5">
+            <BedDouble className="size-4" aria-hidden /> Find a room
+          </Link>
+        </Hero>
         {myWait && (
           <Alert tone="info" title="You're on the waitlist" action={<Button size="sm" variant="secondary" onClick={() => { leaveWaitlist(myWait.id); toast("Left the waitlist"); }}>Leave waitlist</Button>}>
             Since {fmtDate(myWait.createdAt)}
@@ -102,8 +102,24 @@ export function MyRoom() {
 
   const room = ctx.room;
   return (
-    <div className="flex flex-col gap-5">
+    <div className="page-enter flex flex-col gap-5">
       <PageHeader title="My room" description={`${ctx.block?.name} block · floor ${room.floor}`} />
+
+      <Hero>
+        <p className="text-sm font-medium opacity-80">{ctx.block?.name} · floor {room.floor}</p>
+        <h2 className="mt-1 text-[32px] leading-tight font-semibold tracking-[-0.02em] tnum">
+          Room {room.number} · Bed {myBed.label}
+        </h2>
+        <p className="mt-1 text-sm opacity-80">
+          {TYPE_LABEL[room.type]} room{room.ac ? " · AC" : ""}
+        </p>
+        <div className="mt-6 grid grid-cols-2 gap-x-6 gap-y-4 border-t border-white/15 pt-5 sm:grid-cols-4">
+          <Stat label="Rent a month" value={money(room.rent)} />
+          <Stat label="Bathroom" value={room.attachedBath ? "Attached" : "Shared"} />
+          <Stat label="Balcony" value={room.balcony ? "Yes" : "No"} />
+          <Stat label="Allotted until" value={myBed.vacatesOn ? fmtDate(myBed.vacatesOn) : "Open"} />
+        </div>
+      </Hero>
 
       {myProposals.map((p) => {
         const mine = p.legs.find((l) => l.studentId === sid)!;
@@ -118,11 +134,11 @@ export function MyRoom() {
             <CardBody>
               <ul className="flex flex-col gap-2">
                 {p.legs.map((l) => (
-                  <li key={l.studentId} className="flex flex-wrap items-center gap-2 text-sm">
-                    <span className="w-20 font-medium">{firstName(l.studentId)}</span>
+                  <li key={l.studentId} className="flex flex-wrap items-center gap-2 rounded-xl bg-muted/60 px-3.5 py-2.5 text-sm">
+                    <span className="w-20 font-semibold">{firstName(l.studentId)}</span>
                     <span className="text-muted-foreground tnum">{bedLabel(l.fromBedId)}</span>
-                    <ArrowRight className="size-4 text-faint" aria-hidden />
-                    <span className="font-medium tnum">{bedLabel(l.toBedId)}</span>
+                    <ArrowRight className="size-4 text-primary" aria-hidden />
+                    <span className="font-semibold tnum">{bedLabel(l.toBedId)}</span>
                     {p.acceptedBy.includes(l.studentId) ? <Check className="size-4 text-success" aria-label="Accepted" /> : <span className="text-xs text-muted-foreground">waiting</span>}
                   </li>
                 ))}
@@ -144,39 +160,33 @@ export function MyRoom() {
         );
       })}
 
-      <div className="grid gap-4 lg:grid-cols-2">
-        <Card>
-          <CardHeader title={`Room ${room.number} · bed ${myBed.label}`} description={`${TYPE_LABEL[room.type]}${room.ac ? " · AC" : ""}`} />
-          <CardBody className="pt-2">
-            <Kv k="Block" v={ctx.block?.name} />
-            <Kv k="Floor" v={room.floor} />
-            <Kv k="Bathroom" v={room.attachedBath ? "Attached" : "Shared on floor"} />
-            <Kv k="Balcony" v={room.balcony ? "Yes" : "No"} />
-            <Kv k="Rent a month" v={money(room.rent)} />
-            {myBed.vacatesOn && <Kv k="Allotted until" v={fmtDate(myBed.vacatesOn)} />}
-          </CardBody>
-        </Card>
-
+      <div>
         <Card>
           <CardHeader title="Roommates" description="Match is based on the habits survey everyone fills in." />
           {roommates.length === 0 ? (
-            <Empty title={room.type === "single" ? "Single room" : "No roommates right now"}>{room.type === "single" ? "You have the room to yourself." : "New roommates are matched with your habits in mind."}</Empty>
+            <MiniEmpty icon={BedDouble} title={room.type === "single" ? "Single room" : "No roommates right now"}>
+              {room.type === "single" ? "You have the room to yourself." : "New roommates are matched with your habits in mind."}
+            </MiniEmpty>
           ) : (
-            <ul className="mt-2 divide-y divide-border">
+            <ul className="mt-3 grid divide-y divide-border border-t border-border sm:grid-cols-2 sm:divide-x sm:divide-y-0">
               {roommates.map(({ bed, s }) => {
                 const c = habitCompatibility(student.habits, s.habits);
                 const l = compatibilityLabel(c.score);
                 return (
-                  <li key={s.id} className="px-4 py-3">
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <p className="font-medium">
+                  <li key={s.id} className="flex items-center gap-3.5 px-5 py-4">
+                    <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-primary-soft text-sm font-bold text-primary" aria-hidden>
+                      {initials(s.name)}
+                    </span>
+                    <div className="min-w-0 flex-1">
+                      <p className="font-semibold">
                         {s.name.split(" ")[0]} <span className="text-[13px] font-normal text-muted-foreground">· bed {bed.label}</span>
                       </p>
-                      <Badge tone={l.tone === "good" ? "good" : l.tone === "ok" ? "info" : "warn"} icon={<Sparkles className="size-3" aria-hidden />}>
-                        <span className="tnum">{c.score}</span>% · {l.label}
+                      <p className="mt-0.5 text-[13px] text-muted-foreground">{habitSummary(s.habits)}</p>
+                      <Badge tone={l.tone === "good" ? "good" : l.tone === "ok" ? "info" : "warn"} icon={<Sparkles className="size-3" aria-hidden />} className="mt-1.5">
+                        {l.label}
                       </Badge>
                     </div>
-                    <p className="mt-0.5 text-[13px] text-muted-foreground">{habitSummary(s.habits)}</p>
+                    <ScoreRing score={c.score} tone={l.tone === "good" ? "good" : l.tone === "ok" ? "info" : "warn"} />
                   </li>
                 );
               })}
@@ -193,7 +203,7 @@ export function MyRoom() {
         />
         <CardBody>
           {myRequest ? (
-            <div className="flex flex-wrap items-center justify-between gap-3 rounded-md bg-muted px-4 py-3">
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-muted px-4 py-3.5">
               <div className="min-w-0">
                 <p className="text-sm font-medium">You want: {wantText(myRequest.want) || "any change"}</p>
                 <p className="text-[13px] text-muted-foreground">
@@ -205,7 +215,9 @@ export function MyRoom() {
               </Button>
             </div>
           ) : (
-            <p className="text-sm text-muted-foreground">No swap request open.</p>
+            <p className="flex items-center gap-2 text-sm text-muted-foreground">
+              <Repeat2 className="size-4" aria-hidden /> No swap request open. Post one and we'll keep looking for a match.
+            </p>
           )}
         </CardBody>
       </Card>
@@ -221,9 +233,9 @@ function BookingHistory({ bookings, bedLabel, now }: { bookings: { id: string; b
   return (
     <Card>
       <CardHeader title="Booking history" />
-      <ul className="mt-2 divide-y divide-border">
+      <ul className="mt-3 divide-y divide-border border-t border-border">
         {bookings.map((b) => (
-          <li key={b.id} className="flex flex-wrap items-center justify-between gap-2 px-4 py-3">
+          <li key={b.id} className="flex flex-wrap items-center justify-between gap-2 px-5 py-3.5">
             <div className="min-w-0">
               <p className="text-sm font-medium tnum">{bedLabel(b.bedId)}</p>
               <p className="text-[13px] text-muted-foreground">

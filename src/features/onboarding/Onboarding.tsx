@@ -2,8 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { ArrowLeft, ArrowRight, BedDouble, Building2, Check, CircleCheck, Copy, KeyRound, Loader2, Plus, Trash2, UsersRound } from "lucide-react";
-import { toast } from "sonner";
+import { ArrowLeft, ArrowRight, BedDouble, Building2, Check, CircleCheck, KeyRound, Loader2, Plus, Trash2, UsersRound } from "lucide-react";
 import { api } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { cn, money } from "@/lib/format";
@@ -12,6 +11,7 @@ import type { Habits } from "@/lib/types";
 import { Alert, Button, Field, Input, Textarea } from "@/components/ui";
 import { FadeIn, NumberStepper, StepBody, SuccessMark } from "@/components/flow";
 import { OnboardingShell, Row, Segments, type RailStep } from "./Shell";
+import { InviteCode } from "@/components/InviteCode";
 
 const PENDING_CODE = "hostelhub-join-code";
 export const rememberJoinCode = (code: string) => sessionStorage.setItem(PENDING_CODE, code);
@@ -718,7 +718,6 @@ function CreateHostel({ onBack }: { onBack: () => void }) {
   };
 
   if (done) {
-    const link = done.joinCode ? `${window.location.origin}/join/${done.joinCode}` : "";
     return (
       <OnboardingShell
         steps={CREATE_STEPS}
@@ -741,30 +740,7 @@ function CreateHostel({ onBack }: { onBack: () => void }) {
         }
       >
         <SuccessMark />
-        {done.joinCode && (
-          <div className="mt-8 overflow-hidden rounded-xl border border-border">
-            <div className="flex flex-wrap items-center justify-between gap-4 p-5">
-              <div>
-                <p className="text-[13px] font-medium text-muted-foreground">Student join code</p>
-                <p className="mt-1 text-[30px] leading-none font-semibold tracking-[0.18em] tnum">{done.joinCode}</p>
-              </div>
-              <Button
-                variant="secondary"
-                onClick={() =>
-                  void navigator.clipboard.writeText(link).then(
-                    () => toast.success("Join link copied"),
-                    () => toast.error("Couldn't copy. Select the code instead."),
-                  )
-                }
-              >
-                <Copy className="size-4" aria-hidden /> Copy join link
-              </Button>
-            </div>
-            <p className="truncate border-t border-border bg-muted px-5 py-2.5 text-[13px] text-muted-foreground" title={link}>
-              {link}
-            </p>
-          </div>
-        )}
+        {done.joinCode && <InviteCode code={done.joinCode} hostelName={hostelName} className="mt-8" />}
       </OnboardingShell>
     );
   }

@@ -1,5 +1,5 @@
 import { QRCodeSVG } from "qrcode.react";
-import { DoorOpen, Info } from "lucide-react";
+import { ArrowRight, DoorOpen, Home, Info, MapPin, Siren, Sunset } from "lucide-react";
 import { useMemo, useState } from "react";
 import { useSearchParams } from "react-router";
 import { toast } from "sonner";
@@ -7,8 +7,9 @@ import { useDb, useStudentForUser } from "@/lib/store";
 import { DAY, dailyMessRate, isOverdue, needsParentConsent, passCode, rebateForStay } from "@/lib/rules";
 import { fmtDayTime, initials, money, relTime, toLocalInput } from "@/lib/format";
 import type { LeaveRequest, LeaveType } from "@/lib/types";
-import { Alert, Badge, Button, Card, Dialog, Empty, Field, Input, Meter, PageHeader, Segmented, Textarea, useNow } from "@/components/ui";
+import { Alert, Badge, Button, Card, Dialog, Field, Input, PageHeader, Segmented, Textarea, useNow } from "@/components/ui";
 import { LeaveBadge, PARENT_STATUS } from "@/components/status";
+import { IconChip, MiniEmpty, SectionTitle } from "./kit";
 
 function defaultsFor(type: LeaveType) {
   const d = new Date();
@@ -41,7 +42,7 @@ export function StudentLeave() {
   if (!student) return null;
 
   return (
-    <>
+    <div className="page-enter flex flex-col gap-6">
       <PageHeader
         title="Leave and gate pass"
         description={`Apply for leave or an outing. Away ${settings.rebateMinDays}+ days in a row and the mess rebate is added to your next bill on its own.`}
@@ -50,46 +51,90 @@ export function StudentLeave() {
 
       {active.map((l) => <GatePass key={l.id} leave={l} name={student.name} now={now} />)}
 
-      <h2 className="mt-6 mb-3 text-base font-semibold">Your requests</h2>
-      {mine.length === 0 ? (
-        <Card><Empty icon={<DoorOpen />} title="No leave requests yet" action={<Button variant="secondary" onClick={() => setOpen(true)}>Apply for leave</Button>}>Going home or out for the evening? Apply here and your gate pass appears once it's approved.</Empty></Card>
-      ) : (
-        <div className="flex flex-col gap-3">{mine.map((l) => <LeaveCard key={l.id} l={l} now={now} />)}</div>
-      )}
+      <section>
+        <SectionTitle title="Your requests" action={mine.length > 0 ? <span className="text-[13px] text-muted-foreground tnum">{mine.length} total</span> : undefined} />
+        {mine.length === 0 ? (
+          <Card>
+            <MiniEmpty icon={DoorOpen} title="No leave requests yet" action={<Button variant="secondary" size="sm" onClick={() => setOpen(true)}>Apply for leave</Button>}>
+              Going home or out for the evening? Apply here and your gate pass appears once it's approved.
+            </MiniEmpty>
+          </Card>
+        ) : (
+          <div className="flex flex-col gap-3">{mine.map((l) => <LeaveCard key={l.id} l={l} now={now} />)}</div>
+        )}
+      </section>
 
       <ApplyDialog open={open} onOpenChange={setOpen} studentId={student.id} />
-    </>
+    </div>
   );
 }
 
 function GatePass({ leave, name, now }: { leave: LeaveRequest; name: string; now: number }) {
   const code = passCode(leave.passSecret!, now);
   const secondsLeft = 30 - Math.floor((now % 30_000) / 1000);
+  const r = 20;
+  const c = 2 * Math.PI * r;
+  const out = leave.status === "out";
   return (
-    <Card className="mb-4 overflow-hidden">
-      <div className="grid gap-5 p-5 sm:grid-cols-[auto_minmax(0,1fr)] sm:items-center">
-        <div className="mx-auto rounded-xl bg-white p-3 ring-1 ring-border">
-          <QRCodeSVG value={`HH:${code}`} size={168} fgColor="#131A2B" bgColor="#FFFFFF" level="M" aria-label={`Gate pass QR code ${code}`} />
-        </div>
-        <div className="min-w-0">
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="inline-flex size-9 items-center justify-center rounded-full bg-primary-soft text-sm font-semibold text-primary" aria-hidden>{initials(name)}</span>
+    <section aria-label="Gate pass" className="mx-auto w-full max-w-[720px] overflow-hidden rounded-2xl border border-border bg-card shadow-lift">
+      {/* Ticket head */}
+      <div className="relative bg-gradient-to-br from-primary to-[oklch(0.42_0.17_295)] px-6 py-5 text-primary-foreground dark:from-[oklch(0.34_0.12_270)] dark:to-[oklch(0.27_0.1_298)] dark:text-[oklch(0.97_0.01_270)]">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-3">
+            <span className="flex size-11 items-center justify-center rounded-full bg-white/15 text-sm font-bold ring-1 ring-white/25" aria-hidden>
+              {initials(name)}
+            </span>
             <div>
-              <p className="font-semibold leading-tight">{name}</p>
-              <p className="text-[13px] text-muted-foreground">{leave.status === "out" ? "Out now · scan again when you're back" : "Pass ready · scan when you leave"}</p>
+              <p className="text-[17px] leading-tight font-semibold">{name}</p>
+              <p className="text-[13px] opacity-80">{leave.type === "outing" ? "Outing" : leave.type === "emergency" ? "Emergency leave" : "Home leave"} · {leave.destination}</p>
             </div>
           </div>
-          <p className="mt-4 text-[13px] text-muted-foreground">Gate code</p>
-          <p className="text-4xl font-semibold tracking-[0.2em] tnum" aria-live="polite">{code.slice(0, 3)} {code.slice(3)}</p>
-          <div className="mt-2 flex items-center gap-3">
-            <div className="flex-1"><Meter value={(secondsLeft / 30) * 100} label="Time until the code changes" tone={secondsLeft <= 5 ? "warn" : "info"} /></div>
-            <span className="text-xs text-muted-foreground tnum">{secondsLeft}s</span>
-          </div>
-          <p className="mt-3 text-[13px]"><span className="text-muted-foreground">Valid </span>{fmtDayTime(leave.from)} → {fmtDayTime(leave.to)}</p>
-          <p className="mt-2 text-xs text-muted-foreground">Show this at the gate. The code changes every 30 seconds, so screenshots won't work.</p>
+          <span className={`inline-flex h-7 items-center gap-1.5 rounded-full px-3 text-xs font-semibold ${out ? "bg-warning text-[oklch(0.2_0.03_270)]" : "bg-white/18 ring-1 ring-white/30"}`}>
+            <span className={`size-1.5 rounded-full ${out ? "bg-[oklch(0.2_0.03_270)]" : "animate-pulse bg-white motion-reduce:animate-none"}`} aria-hidden />
+            {out ? "Out now · scan when back" : "Ready · scan when leaving"}
+          </span>
         </div>
       </div>
-    </Card>
+      {/* Perforation */}
+      <div className="relative h-0 border-t-2 border-dashed border-border" aria-hidden>
+        <span className="absolute -top-3 -left-3 size-6 rounded-full border border-border bg-background" />
+        <span className="absolute -top-3 -right-3 size-6 rounded-full border border-border bg-background" />
+      </div>
+      {/* Ticket body */}
+      <div className="grid gap-6 p-6 sm:grid-cols-[auto_minmax(0,1fr)] sm:items-center">
+        <div className="mx-auto rounded-2xl bg-white p-3 shadow-card ring-1 ring-border">
+          <QRCodeSVG value={`HH:${code}`} size={160} fgColor="#141826" bgColor="#FFFFFF" level="M" aria-label={`Gate pass QR code ${code}`} />
+        </div>
+        <div className="min-w-0">
+          <p className="text-[13px] font-medium text-muted-foreground">Gate code</p>
+          <div className="mt-1 flex items-center gap-4">
+            <p className="text-[44px] leading-none font-bold tracking-[0.14em] tnum" aria-live="polite">
+              {code.slice(0, 3)}
+              <span className="text-faint"> </span>
+              {code.slice(3)}
+            </p>
+            <span className="relative inline-flex size-12 items-center justify-center" aria-label={`Changes in ${secondsLeft} seconds`}>
+              <svg width="48" height="48" className="-rotate-90" aria-hidden>
+                <circle cx="24" cy="24" r={r} fill="none" stroke="var(--muted-2)" strokeWidth="4" />
+                <circle cx="24" cy="24" r={r} fill="none" stroke={secondsLeft <= 5 ? "var(--warning)" : "var(--primary)"} strokeWidth="4" strokeLinecap="round" strokeDasharray={c} strokeDashoffset={c * (1 - secondsLeft / 30)} className="transition-[stroke-dashoffset] duration-1000 ease-linear" />
+              </svg>
+              <span className="absolute text-xs font-bold tnum">{secondsLeft}s</span>
+            </span>
+          </div>
+          <div className="mt-5 grid grid-cols-2 gap-3 rounded-xl bg-muted p-3.5 text-[13px]">
+            <div>
+              <p className="text-xs text-muted-foreground">Leaves</p>
+              <p className="font-semibold tnum">{fmtDayTime(leave.from)}</p>
+            </div>
+            <div>
+              <p className="text-xs text-muted-foreground">Back by</p>
+              <p className="font-semibold tnum">{fmtDayTime(leave.to)}</p>
+            </div>
+          </div>
+          <p className="mt-3 text-xs text-muted-foreground">Show this at the gate. The code changes every 30 seconds, so screenshots won't work.</p>
+        </div>
+      </div>
+    </section>
   );
 }
 
@@ -105,12 +150,20 @@ function LeaveCard({ l, now }: { l: LeaveRequest; now: number }) {
   const typeLabel = l.type === "home" ? "Home leave" : l.type === "outing" ? "Outing" : "Emergency leave";
 
   return (
-    <Card className="p-4">
+    <Card className="p-5">
       <div className="flex flex-wrap items-start justify-between gap-3">
-        <div className="min-w-0">
-          <h3 className="font-semibold">{typeLabel} · {l.destination}</h3>
-          <p className="text-[13px] text-muted-foreground tnum">{fmtDayTime(l.from)} → {fmtDayTime(l.to)}</p>
-          <p className="mt-0.5 text-[13px] text-muted-foreground">{l.reason}</p>
+        <div className="flex min-w-0 gap-3.5">
+          <IconChip icon={l.type === "home" ? Home : l.type === "outing" ? Sunset : Siren} tone={l.type === "emergency" ? "bad" : l.type === "outing" ? "warn" : "primary"} />
+          <div className="min-w-0">
+            <h3 className="font-semibold">{typeLabel}</h3>
+            <p className="mt-0.5 flex items-center gap-1 text-[13px] text-secondary-foreground">
+              <MapPin className="size-3.5 shrink-0 text-muted-foreground" aria-hidden /> {l.destination}
+            </p>
+            <p className="mt-1 flex flex-wrap items-center gap-1.5 text-[13px] text-muted-foreground tnum">
+              {fmtDayTime(l.from)} <ArrowRight className="size-3.5" aria-hidden /> {fmtDayTime(l.to)}
+            </p>
+            {l.reason && <p className="mt-1 text-[13px] text-muted-foreground">{l.reason}</p>}
+          </div>
         </div>
         <div className="flex flex-wrap gap-1.5">
           <LeaveBadge status={l.status} overdue={overdue} />
@@ -119,14 +172,14 @@ function LeaveCard({ l, now }: { l: LeaveRequest; now: number }) {
       </div>
 
       {l.status === "awaiting_parent" && (
-        <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-md bg-muted px-3 py-2 text-[13px]">
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-xl bg-muted px-4 py-3 text-[13px]">
           <span className="text-muted-foreground">
             Waiting for {student?.parentName || "your parent"}. Your warden sends them an approval link. They approve with one tap, no app or login.
           </span>
           {l.parentLinkSentAt && <span className="font-medium text-secondary-foreground">Link sent {relTime(l.parentLinkSentAt, now)}</span>}
         </div>
       )}
-      {l.status === "rejected" && l.decisionNote && <p className="mt-3 rounded-md bg-danger-soft px-3 py-2 text-[13px] text-danger">Warden: {l.decisionNote}</p>}
+      {l.status === "rejected" && l.decisionNote && <p className="mt-4 rounded-xl bg-danger-soft px-4 py-3 text-[13px] text-danger">Warden: {l.decisionNote}</p>}
       {rebate && (
         <p className="mt-3 text-[13px]">
           {rebate.amount > 0 ? <span className="text-success">Mess rebate {money(rebate.amount)} for {rebate.days} days, added as credit to your next bill.</span> : <span className="text-muted-foreground">Away {rebate.days} {rebate.days === 1 ? "day" : "days"}: rebates start at {settings.rebateMinDays} days.</span>}
@@ -136,11 +189,17 @@ function LeaveCard({ l, now }: { l: LeaveRequest; now: number }) {
         <p className="mt-3 text-[13px] text-muted-foreground">If you're away the full {plannedDays} days, you'll get about {money(plannedDays * dailyMessRate(settings))} mess rebate, worked out from your gate scans.</p>
       )}
 
-      <details className="mt-3 text-[13px]">
-        <summary className="cursor-pointer font-medium text-primary">History</summary>
-        <ol className="mt-2 flex flex-col gap-1.5 border-l border-border pl-4">
+      <details className="group mt-4 border-t border-border pt-3 text-[13px]">
+        <summary className="flex cursor-pointer list-none items-center gap-1 font-semibold text-primary">
+          History <ArrowRight className="size-3.5 transition-transform group-open:rotate-90" aria-hidden />
+        </summary>
+        <ol className="mt-3 flex flex-col gap-3">
           {l.events.map((e, i) => (
-            <li key={i}><span className="font-medium">{e.text}</span> <span className="text-muted-foreground">· {fmtDayTime(e.at)}</span></li>
+            <li key={i} className="relative pl-5">
+              <span className={`absolute top-1.5 left-0 size-2 rounded-full ${i === l.events.length - 1 ? "bg-primary" : "bg-border-strong"}`} aria-hidden />
+              {i < l.events.length - 1 && <span className="absolute top-4 left-[3.5px] h-[calc(100%-4px)] w-px bg-border" aria-hidden />}
+              <span className="font-medium">{e.text}</span> <span className="text-muted-foreground">· {fmtDayTime(e.at)}</span>
+            </li>
           ))}
         </ol>
       </details>

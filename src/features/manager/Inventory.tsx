@@ -9,6 +9,7 @@ import { useDb } from "@/lib/store";
 import { cn, money, plural } from "@/lib/format";
 import type { Bed, Block, Gender, RoomType } from "@/lib/types";
 import { Badge, Button, Card, Checkbox, Dialog, Empty, Field, Input, PageHeader, Segmented, Select, Textarea, Tip } from "@/components/ui";
+import { PAGE_CLS } from "@/features/warden/bits";
 
 const TYPE_LABEL: Record<RoomType, string> = { single: "Single", double: "Double", triple: "Triple" };
 
@@ -66,7 +67,7 @@ export function ManagerInventory() {
   }, [rooms, blockF, typeF, acF, q]);
 
   return (
-    <div className="flex flex-col gap-5">
+    <div className={PAGE_CLS}>
       <PageHeader
         title="Rooms and pricing"
         description="Set up blocks, rooms and beds, and set rent per bed. Students see changes in the booking map straight away."
@@ -105,31 +106,39 @@ export function ManagerInventory() {
         </Card>
       )}
 
-      <div className="grid gap-3 md:grid-cols-3">
-        {blockStats.map((s) => (
-          <Card key={s.block.id} className="p-4">
-            <div className="flex items-start justify-between gap-2">
-              <div>
-                <p className="font-semibold">
-                  {s.block.code} · {s.block.name}
-                </p>
-                <p className="text-[13px] text-muted-foreground">
-                  {s.block.gender === "F" ? "Girls" : "Boys"} · {plural(s.block.floors, "floor")} · {plural(s.rooms, "room")}
-                </p>
+      <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+        {blockStats.map((s) => {
+          const pct = s.beds ? Math.round((s.occupied / s.beds) * 100) : 0;
+          return (
+            <Card key={s.block.id} className="p-5 transition-[transform,box-shadow] duration-200 hover:-translate-y-0.5 hover:shadow-lift motion-reduce:hover:translate-y-0">
+              <div className="flex items-start gap-3">
+                <span className={cn("flex size-10 shrink-0 items-center justify-center rounded-xl text-[15px] font-bold", s.block.gender === "F" ? "bg-ai-soft text-ai" : "bg-primary-soft text-primary")}>{s.block.code}</span>
+                <div className="min-w-0 flex-1">
+                  <p className="truncate font-semibold">{s.block.name}</p>
+                  <p className="text-[13px] text-muted-foreground">
+                    {s.block.gender === "F" ? "Girls" : "Boys"} · {plural(s.block.floors, "floor")} · {plural(s.rooms, "room")}
+                  </p>
+                </div>
+                <Building2 className="size-5 shrink-0 text-faint" aria-hidden />
               </div>
-              <Building2 className="size-5 text-faint" aria-hidden />
-            </div>
-            <p className="mt-3 text-2xl font-semibold tnum">
-              {s.occupied}
-              <span className="text-base font-normal text-muted-foreground">/{s.beds} beds filled</span>
-            </p>
-            <div className="mt-2 flex flex-wrap gap-1.5">
-              <Badge tone="good">{s.free} free</Badge>
-              <Badge tone="warn">{s.held} on hold</Badge>
-              <Badge>{s.blocked} blocked</Badge>
-            </div>
-          </Card>
-        ))}
+              <div className="mt-4 flex items-baseline justify-between gap-2">
+                <p className="text-[26px] leading-none font-semibold tracking-[-0.02em] tnum">
+                  {s.occupied}
+                  <span className="text-sm font-normal text-muted-foreground"> / {s.beds} beds filled</span>
+                </p>
+                <span className="text-[13px] font-semibold text-muted-foreground tnum">{pct}%</span>
+              </div>
+              <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-muted-2" aria-hidden>
+                <div className="h-full rounded-full bg-primary transition-[width] duration-700" style={{ width: `${pct}%` }} />
+              </div>
+              <div className="mt-3 flex flex-wrap gap-1.5">
+                <Badge tone="good">{s.free} free</Badge>
+                <Badge tone="warn">{s.held} on hold</Badge>
+                <Badge>{s.blocked} blocked</Badge>
+              </div>
+            </Card>
+          );
+        })}
       </div>
 
       {blocks.length > 0 && (
@@ -179,7 +188,7 @@ export function ManagerInventory() {
           <div className="overflow-x-auto">
             <table className="w-full min-w-[820px] text-sm">
               <thead>
-                <tr className="border-b border-border text-left text-[13px] text-muted-foreground">
+                <tr className="border-b border-border bg-muted/50 text-left text-[13px] text-muted-foreground">
                   <th scope="col" className="px-4 py-2.5 font-medium">Room</th>
                   <th scope="col" className="px-3 py-2.5 text-right font-medium">Floor</th>
                   <th scope="col" className="px-3 py-2.5 font-medium">Type</th>

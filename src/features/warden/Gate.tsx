@@ -36,7 +36,7 @@ export function WardenGate() {
   };
 
   return (
-    <>
+    <div className="page-enter">
       <PageHeader
         title="Gate and visitors"
         description="Who is inside, who is out, and every scan at the gate."
@@ -166,6 +166,6 @@ export function WardenGate() {
           </ul>
         )}
       </Card>
-    </>
+    </div>
   );
 }
