@@ -25,4 +25,10 @@ writeFileSync(
     2,
   ),
 );
-run(`npx -y vercel@latest deploy "${out}" --prod --yes`);
+// Always deploy to an explicit team (VERCEL_SCOPE), never whatever account happens to be the default.
+const scope = process.env.VERCEL_SCOPE;
+if (!scope) {
+  console.error("Set VERCEL_SCOPE to your Vercel team id (see: npx vercel teams ls).");
+  process.exit(1);
+}
+run(`npx -y vercel@latest deploy "${out}" --prod --yes --scope ${scope}`);
